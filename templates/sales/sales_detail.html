@@ -1,0 +1,325 @@
+
+{% extends 'base.html' %}
+
+{% block title %}รายละเอียดใบขาย{% endblock %}
+
+{% block content %}
+<style>
+	.page-header-Inside {
+        background: linear-gradient(135deg, #35b276, #218c5b);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+    }
+</style>
+<div class="container-fluid px-4 py-4">
+	<div class="page-header-Inside mb-4">
+		<!-- Header -->
+		<div class="d-flex justify-content-between align-items-center mb-4">
+			<div>
+				<h3 class="fw-bold mb-1">
+					<i class="bi bi-receipt me-2"></i>รายละเอียดใบขาย
+				</h3>
+				<div class="text-muted">
+					{{ sale.sale_number|default:"ใบขายฉบับร่าง" }}
+				</div>
+			</div>
+		
+			<a href="{% url 'sales_list' %}"
+			   class="btn btn-outline-warning">
+				<i class="bi bi-arrow-left me-1"></i>กลับรายการขาย
+			</a>
+		</div>
+	</div>
+    <!-- Sale Information -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h6 class="fw-bold mb-0">ข้อมูลใบขาย</h6>
+
+            {% if sale.status == 'completed' %}
+                <span class="badge bg-success fs-6">ขายสำเร็จ</span>
+            {% elif sale.status == 'draft' %}
+                <span class="badge bg-warning text-dark fs-6">ร่างรายการ</span>
+            {% elif sale.status == 'voided' %}
+                <span class="badge bg-danger fs-6">ยกเลิกการขาย</span>
+            {% endif %}
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-4">
+
+                <div class="col-lg-3">
+                    <div class="text-muted small mb-1">เลขที่ใบขาย</div>
+                    <div class="fw-bold">
+                        {{ sale.sale_number|default:"-" }}
+                    </div>
+                </div>
+
+                <div class="col-lg-3">
+                    <div class="text-muted small mb-1">สาขา</div>
+                    <div class="fw-semibold">
+                        {{ sale.branch.branch_name }}
+                    </div>
+                </div>
+
+                <div class="col-lg-3">
+                    <div class="text-muted small mb-1">พนักงานขาย</div>
+                    <div class="fw-semibold">
+                        {{ sale.cashier.get_full_name|default:sale.cashier.username }}
+                    </div>
+                </div>
+
+                <div class="col-lg-3">
+                    <div class="text-muted small mb-1">วันที่สร้างใบขาย</div>
+                    <div class="fw-semibold">
+                        {{ sale.created_at|date:"d/m/Y H:i" }}
+                    </div>
+                </div>
+
+                <div class="col-lg-3">
+                    <div class="text-muted small mb-1">วันที่ขายสำเร็จ</div>
+                    <div class="fw-semibold">
+                        {{ sale.completed_at|date:"d/m/Y H:i"|default:"-" }}
+                    </div>
+                </div>
+
+                <div class="col-lg-9">
+                    <div class="text-muted small mb-1">หมายเหตุ</div>
+                    <div>{{ sale.note|default:"-"|linebreaksbr }}</div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Sale Items -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3">
+            <h6 class="fw-bold mb-0">
+                <i class="bi bi-box-seam me-2"></i>รายการสินค้า
+            </h6>
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-center" style="width:60px">#</th>
+                            <th>รหัสสินค้า</th>
+                            <th>ชื่อสินค้า</th>
+                            <th>หน่วย</th>
+                            <th class="text-end">จำนวน</th>
+                            <th class="text-end">ราคาทุน</th>
+                            <th class="text-end">ราคาขาย</th>
+                            <th class="text-end">ส่วนลด</th>
+                            <th class="text-end">ยอดรวม</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in items %}
+                        <tr>
+                            <td class="text-center">{{ forloop.counter }}</td>
+
+                            <td>{{ item.sku }}</td>
+
+                            <td class="fw-semibold">
+                                {{ item.product_name }}
+                            </td>
+
+                            <td>{{ item.get_unit_display }}</td>
+
+                            <td class="text-end">
+                                {{ item.quantity|floatformat:3 }}
+                            </td>
+
+                            <td class="text-end">
+                                {{ item.cost_price|floatformat:2 }}
+                            </td>
+
+                            <td class="text-end">
+                                {{ item.unit_price|floatformat:2 }}
+                            </td>
+
+                            <td class="text-end">
+                                {{ item.discount_amount|floatformat:2 }}
+                            </td>
+
+                            <td class="text-end fw-bold">
+                                {{ item.line_total|floatformat:2 }}
+                            </td>
+                        </tr>
+
+                        {% empty %}
+                        <tr>
+                            <td colspan="9" class="text-center py-5 text-muted">
+                                ไม่พบรายการสินค้า
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                    </tbody>
+
+                    <tfoot class="table-light">
+                        <tr>
+                            <th colspan="4" class="text-end">รวมจำนวนสินค้า</th>
+                            <th class="text-end">
+                                {{ total_quantity|floatformat:3 }}
+                            </th>
+                            <th colspan="4"></th>
+                        </tr>
+                    </tfoot>
+
+                </table>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Financial Summary -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-3">
+                    <h6 class="fw-bold mb-0">ประวัติการชำระเงิน</h6>
+                </div>
+
+                <div class="card-body p-0">
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+
+                            <thead class="table-light">
+                                <tr>
+                                    <th>วันที่ชำระ</th>
+                                    <th>วิธีชำระ</th>
+                                    <th>เลขที่อ้างอิง</th>
+                                    <th class="text-end">จำนวนเงิน</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for payment in payments %}
+                                <tr>
+                                    <td>
+                                        {{ payment.created_at|date:"d/m/Y H:i" }}
+                                    </td>
+
+                                    <td>
+                                        {{ payment.get_payment_method_display }}
+                                    </td>
+
+                                    <td>
+                                        {{ payment.reference|default:"-" }}
+                                    </td>
+
+                                    <td class="text-end fw-semibold">
+                                        {{ payment.amount|floatformat:2 }}
+                                    </td>
+                                </tr>
+
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4"
+                                        class="text-center py-4 text-muted">
+                                        ยังไม่มีประวัติการชำระเงิน
+                                    </td>
+                                </tr>
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-header bg-white py-3">
+                    <h6 class="fw-bold mb-0">สรุปยอดขาย</h6>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">ยอดรวมก่อนส่วนลด</span>
+                        <strong>{{ sale.subtotal|floatformat:2 }}</strong>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">ส่วนลดสินค้า</span>
+                        <strong>{{ total_item_discount|floatformat:2 }}</strong>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">ส่วนลดท้ายใบขาย</span>
+                        <strong>{{ sale.discount_amount|floatformat:2 }}</strong>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="fw-bold fs-5">ยอดสุทธิ</span>
+                        <strong class="fs-4 text-primary">
+                            {{ sale.total_amount|floatformat:2 }}
+                        </strong>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">ชำระแล้ว</span>
+                        <strong class="text-success">
+                            {{ total_paid|floatformat:2 }}
+                        </strong>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <span class="fw-bold">ยอดคงเหลือ</span>
+                        <strong class="fs-5 {% if balance > 0 %}text-danger{% else %}text-success{% endif %}">
+                            {{ balance|floatformat:2 }}
+                        </strong>
+                    </div>
+					<div>
+						{% if sale.status == 'draft' and balance == 0 %}
+							<form method="POST" action="{% url 'sales_complete' sale.pk %}"
+								  onsubmit="return confirm('ยืนยันการขายและตัดสต็อกสินค้าหรือไม่?');">
+								{% csrf_token %}
+								<button type="submit" class="btn btn-primary">
+									<i class="bi bi-check-circle"></i> ยืนยันการขาย
+								</button>
+							</form>
+
+						{% elif sale.status == 'draft' %}
+							<a href="{% url 'sales_payment_create' sale.pk %}" class="btn btn-warning">
+								<i class="bi bi-cash-coin"></i> ชำระเงิน
+							</a>
+						{% endif %}
+					</div>
+
+
+                </div>
+	
+            </div>
+
+        </div>
+
+    </div>
+	
+</div>
+
+{% endblock %}

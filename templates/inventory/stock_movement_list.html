@@ -1,0 +1,297 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+	.page-header-Inside {
+        background: linear-gradient(135deg, #35b276, #218c5b);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+    }
+</style>
+<div class="container-fluid px-4 py-4">
+	<div class="page-header-Inside mb-4">
+
+		<!-- PAGE HEADER -->
+		<div class="mb-4">
+			<h3 class="fw-bold mb-1">
+				<i class="bi bi-arrow-left-right text-success me-2"></i>
+				ประวัติการเคลื่อนไหวสินค้า
+			</h3>
+			<p class="text-muted mb-0">
+				ตรวจสอบประวัติการรับเข้า ขายออก ปรับปรุง และโอนสินค้าระหว่างสาขา
+			</p>
+		</div>
+	</div>
+    <!-- SUMMARY -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <div class="text-muted mb-2">
+                        จำนวนรายการเคลื่อนไหว
+                    </div>
+                    <h2 class="fw-bold text-success mb-0">
+                        {{ total_records }}
+                    </h2>
+                    <small class="text-muted">รายการ</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <div class="text-muted mb-2">
+                        จำนวนสินค้ารวมในรายการ
+                    </div>
+                    <h2 class="fw-bold text-primary mb-0">
+                        {{ total_quantity|floatformat:3 }}
+                    </h2>
+                    <small class="text-muted">รวมทุกประเภทรายการและหน่วยนับ</small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- FILTER -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-3">
+
+            <form method="GET">
+
+                <div class="row g-3 align-items-end">
+
+                    <!-- BRANCH -->
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">
+                            สาขา
+                        </label>
+
+                        <select name="branch" class="form-select">
+                            <option value="">ทุกสาขา</option>
+
+                            {% for branch in branches %}
+                                <option value="{{ branch.id }}"
+                                    {% if selected_branch == branch.id|stringformat:"s" %}
+                                        selected
+                                    {% endif %}>
+                                    {{ branch.branch_code }} - {{ branch.branch_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- MOVEMENT TYPE -->
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">
+                            ประเภทรายการ
+                        </label>
+
+                        <select name="movement_type" class="form-select">
+                            <option value="">ทุกประเภท</option>
+
+                            {% for value, label in movement_choices %}
+                                <option value="{{ value }}"
+                                    {% if selected_movement_type == value %}
+                                        selected
+                                    {% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- DATE FROM -->
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">
+                            ตั้งแต่วันที่
+                        </label>
+
+                        <input
+                            type="date"
+                            name="date_from"
+                            class="form-control"
+                            value="{{ date_from }}"
+                        >
+                    </div>
+
+                    <!-- DATE TO -->
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">
+                            ถึงวันที่
+                        </label>
+
+                        <input
+                            type="date"
+                            name="date_to"
+                            class="form-control"
+                            value="{{ date_to }}"
+                        >
+                    </div>
+
+                    <!-- SEARCH -->
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">
+                            ค้นหา
+                        </label>
+
+                        <input
+                            type="text"
+                            name="q"
+                            class="form-control"
+                            placeholder="สินค้า / เอกสาร"
+                            value="{{ search }}"
+                        >
+                    </div>
+
+                    <!-- BUTTONS -->
+                    <div class="col-12 d-flex gap-2">
+
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-search me-1"></i>
+                            ค้นหา
+                        </button>
+
+                        <a href="{% url 'stock_movement_list' %}"
+                           class="btn btn-outline-secondary">
+                            ล้างตัวกรอง
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- MOVEMENT TABLE -->
+    <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-header bg-white border-0 p-3">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-clock-history text-success me-2"></i>
+                    รายการเคลื่อนไหวสินค้า
+                </h5>
+
+                <span class="badge bg-success-subtle text-success">
+                    {{ total_records }} รายการ
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead class="table-light">
+                    <tr>
+                        <th class="text-center">ลำดับ</th>
+                        <th>วันที่ / เวลา</th>
+                        <th>สาขา</th>
+                        <th>รหัสสินค้า</th>
+                        <th>สินค้า</th>
+                        <th>ประเภทรายการ</th>
+                        <th class="text-end">จำนวน</th>
+						<th>หน่วย</th>
+                        <th class="text-center">เอกสารอ้างอิง</th>
+                        <th>ผู้บันทึก</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for movement in movements %}
+
+                        <tr>
+
+                            <td class="text-center">
+                                {{ forloop.counter }}
+                            </td>
+
+                            <td>
+                                <small class="text-muted">
+                                    {{ movement.created_at|date:"d/m/Y H:i" }}
+                                </small>
+                            </td>
+
+                            <td>
+                                {{ movement.branch.branch_name }}
+                            </td>
+
+                            <td>
+                                <span class="badge bg-light text-dark border">
+                                    {{ movement.product.sku }}
+                                </span>
+                            </td>
+
+                            <td class="fw-semibold">
+                                {{ movement.product.name }}
+                            </td>
+
+                            <td>
+                                {% if movement.movement_type == 'purchase' or movement.movement_type == 'return_in' or movement.movement_type == 'adjustment_in' or movement.movement_type == 'transfer_in' %}
+                                    <span class="badge bg-success-subtle text-success">
+                                        {{ movement.get_movement_type_display }}
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-danger-subtle text-danger">
+                                        {{ movement.get_movement_type_display }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-end fw-bold">
+                                {{ movement.quantity|floatformat:3 }}
+                            </td>
+							<td>
+                                {{ movement.product.get_unit_display|default:"-" }}
+                            </td>
+
+                            <td>
+                                {{ movement.reference|default:"-" }}
+                            </td>
+
+                            <td>
+                                {{ movement.created_by|default:"-" }}
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="9" class="text-center py-5">
+
+                                <i class="bi bi-inbox fs-1 text-muted"></i>
+
+                                <p class="text-muted mt-2 mb-0">
+                                    ไม่พบประวัติการเคลื่อนไหวสินค้า
+                                </p>
+
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

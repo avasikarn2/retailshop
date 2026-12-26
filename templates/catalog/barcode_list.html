@@ -1,0 +1,163 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+	.page-header-Inside {
+        background: linear-gradient(135deg, #35b276, #218c5b);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+    }
+</style>
+<div class="container-fluid px-4 py-4">
+	
+	<!-- PAGE HEADER -->
+	  <div class="page-header-Inside mb-4 d-flex flex-wrap justify-content-between align-items-center">
+
+		<div>
+			<h3 class="fw-bold mb-1">
+				<i class="bi bi-upc-scan text-success"></i>
+				จัดการบาร์โค้ดสินค้า
+			</h3>
+
+			<p class="text-muted mb-0">
+				เพิ่ม แก้ไข และจัดการหมายเลขบาร์โค้ดของสินค้า
+			</p>
+		</div>
+
+		<a href="{% url 'barcode_create' %}"
+		  class="btn btn-warning">
+			<i class="bi bi-plus-circle"></i>
+			เพิ่มบาร์โค้ด
+		</a>
+
+	</div>
+
+   
+    <!-- BARCODE TABLE -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h6 class="fw-bold mb-0">
+                <i class="bi bi-list-ul text-success"></i>
+                รายการบาร์โค้ดทั้งหมด
+            </h6>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th width="5%">ลำดับ</th>
+                            <th>สินค้า</th>
+                            <th>หมายเลขบาร์โค้ด</th>
+                            <th>ประเภท</th>
+                            <th>บาร์โค้ดหลัก</th>
+                            <th class="text-center">จัดการ</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in barcodes %}
+
+                        <tr>
+
+                            <td>{{ forloop.counter }}</td>
+
+                            <td>
+                                <div class="fw-semibold">
+                                    {{ item.product.name }}
+                                </div>
+
+                                <small class="text-muted">
+                                    SKU: {{ item.product.sku }}
+                                </small>
+                            </td>
+
+                            <td>
+                                <span class="fw-bold font-monospace">
+                                    {{ item.barcode }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="badge bg-light text-dark border">
+                                    {{ item.get_barcode_type_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if item.is_primary %}
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-star-fill"></i>
+                                        บาร์โค้ดหลัก
+                                    </span>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-center">
+
+                                <a href="{% url 'barcode_update' item.pk %}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil-square"></i>
+                                    แก้ไข
+                                </a>
+
+                                <form method="post"
+                                      action="{% url 'barcode_delete' item.pk %}"
+                                      class="d-inline"
+                                      onsubmit="return confirm('ยืนยันการลบบาร์โค้ดนี้หรือไม่?');">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                        ลบ
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="6"
+                                class="text-center text-muted py-5">
+
+                                <i class="bi bi-upc-scan fs-1"></i>
+
+                                <p class="mt-2 mb-0">
+                                    ยังไม่มีข้อมูลบาร์โค้ดสินค้า
+                                </p>
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+```

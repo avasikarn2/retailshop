@@ -1,0 +1,151 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<style>
+	.page-header-Inside {
+			background: linear-gradient(135deg, #35b276, #218c5b);
+			color: white;
+			border-radius: 15px;
+			padding: 25px;
+	}
+</style>
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+    <div class="page-header-Inside mb-4 d-flex flex-wrap justify-content-between align-items-center">
+
+        <div>
+            <h3 class="fw-bold mb-1">
+                <i class="bi bi-truck me-2"></i>{{ title }}
+            </h3>
+            <div class="text-muted">Supplier Management</div>
+        </div>
+
+        <a href="{% url 'supplier_list' %}" class="btn btn-outline-warning">
+            <i class="bi bi-arrow-left me-1"></i> กลับ
+        </a>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-header bg-white py-3">
+                <strong>
+                    <i class="bi bi-info-circle me-2"></i>ข้อมูลผู้จำหน่าย
+                </strong>
+            </div>
+
+            <div class="card-body p-4">
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label class="form-label">
+                            รหัสผู้จำหน่าย <span class="text-danger">*</span>
+                        </label>
+                        {{ form.supplier_code }}
+                        {% for error in form.supplier_code.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-8">
+                        <label class="form-label">
+                            ชื่อผู้จำหน่าย <span class="text-danger">*</span>
+                        </label>
+                        {{ form.supplier_name }}
+                        {% for error in form.supplier_name.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">ชื่อผู้ติดต่อ</label>
+                        {{ form.contact_person }}
+                        {% for error in form.contact_person.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">เบอร์โทรศัพท์</label>
+                        {{ form.phone }}
+                        {% for error in form.phone.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">อีเมล</label>
+                        {{ form.email }}
+                        {% for error in form.email.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">เลขประจำตัวผู้เสียภาษี</label>
+                        {{ form.tax_id }}
+                        {% for error in form.tax_id.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">ที่อยู่</label>
+                        {{ form.address }}
+                        {% for error in form.address.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">หมายเหตุ</label>
+                        {{ form.note }}
+                        {% for error in form.note.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-12">
+                        <div class="form-check form-switch">
+                            {{ form.is_active }}
+                            <label class="form-check-label">
+                                เปิดใช้งานผู้จำหน่าย
+                            </label>
+                        </div>
+                        {% for error in form.is_active.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="card-footer bg-black py-3 text-end">
+                <a href="{% url 'supplier_list' %}"
+                   class="btn btn-light border me-2">
+                    ยกเลิก
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i> บันทึกข้อมูล
+                </button>
+            </div>
+
+        </div>
+    </form>
+
+</div>
+{% endblock %}

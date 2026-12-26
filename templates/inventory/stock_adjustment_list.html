@@ -1,0 +1,154 @@
+
+{% extends "base.html" %}
+
+{% block title %}ปรับปรุงยอดสินค้า{% endblock %}
+
+{% block content %}
+<style>
+	.page-header-Inside {
+        background: linear-gradient(135deg, #35b276, #218c5b);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+    }
+</style>
+<div class="container-fluid px-4 py-4">
+	<div class="page-header-Inside mb-4">
+
+		<!-- PAGE HEADER -->
+		<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+
+			<div>
+				<h3 class="fw-bold mb-1">
+					<i class="bi bi-clipboard2-check me-2"></i>
+					ปรับปรุงยอดสินค้า
+				</h3>
+				<p class="text-muted mb-0">
+					จัดการเอกสารตรวจนับและปรับปรุงยอดสินค้าในแต่ละสาขา
+				</p>
+			</div>
+
+			<a href="{% url 'stock_adjustment_create' %}"
+			   class="btn btn-warning">
+				<i class="bi bi-plus-circle me-1"></i>
+				สร้างเอกสารปรับปรุง
+			</a>
+
+		</div>
+
+    </div>
+
+    <!-- ADJUSTMENT TABLE -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h6 class="fw-bold mb-0">
+                <i class="bi bi-list-ul me-2"></i>
+                รายการเอกสารปรับปรุงสต็อก
+            </h6>
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3">เลขที่เอกสาร</th>
+                            <th>สาขา</th>
+                            <th>วันที่สร้าง</th>
+                            <th>ผู้สร้าง</th>
+                            <th class="text-center">จำนวนสินค้า</th>
+                            <th class="text-center">สถานะ</th>
+                            <th class="text-center">จัดการ</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for adjustment in adjustments %}
+
+                        <tr>
+
+                            <td class="ps-3 fw-semibold">
+                                {{ adjustment.adjustment_number|default_if_none:"ADJ" }}
+                                {% if not adjustment.adjustment_number %}
+                                    -{{ adjustment.pk }}
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ adjustment.branch.branch_name }}
+                            </td>
+
+                            <td>
+                                {{ adjustment.created_at|date:"d/m/Y H:i" }}
+                            </td>
+
+                            <td>
+                                {{ adjustment.created_by.username|default:"-" }}
+                            </td>
+
+                            <td class="text-center">
+                                {{ adjustment.total_items|default:0 }}
+                            </td>
+
+                            <td class="text-center">
+
+                                {% if adjustment.status == 'draft' %}
+                                    <span class="badge bg-warning text-dark">
+                                        รอยืนยัน
+                                    </span>
+
+                                {% elif adjustment.status == 'adjusted' %}
+                                    <span class="badge bg-success">
+                                        ปรับปรุงแล้ว
+                                    </span>
+
+                                {% elif adjustment.status == 'cancelled' %}
+                                    <span class="badge bg-secondary">
+                                        ยกเลิก
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td class="text-center">
+
+                                <a href="{% url 'stock_adjustment_detail' adjustment.pk %}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                    รายละเอียด
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                ยังไม่มีเอกสารปรับปรุงสต็อก
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

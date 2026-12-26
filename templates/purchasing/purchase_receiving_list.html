@@ -1,0 +1,146 @@
+
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block title %}รายการใบรับสินค้า{% endblock %}
+
+{% block content %}
+<style>
+	.page-header-Inside {
+			background: linear-gradient(135deg, #35b276, #218c5b);
+			color: white;
+			border-radius: 15px;
+			padding: 25px;
+	}
+</style>
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+    <div class="page-header-Inside mb-4 d-flex flex-wrap justify-content-between align-items-center">
+
+        <div>
+            <h3 class="mb-1">
+                <i class="bi bi-box-seam me-2"></i>รายการใบรับสินค้าตามใบสั่งซื้อ
+            </h3>
+            <p class="text-muted mb-0">จัดการเอกสารรับสินค้าจากใบสั่งซื้อ</p>
+        </div>
+
+        <a href="{% url 'purchase_receiving_create' %}" class="btn btn-warning">
+            <i class="bi bi-plus-circle me-1"></i> สร้างใบรับสินค้าตามใบสั่งซื้อ
+        </a>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get">
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-md-6">
+                        <label class="form-label">ค้นหา</label>
+                        <input type="text"
+                               name="search"
+                               class="form-control"
+                               value="{{ search }}"
+                               placeholder="เลขที่ใบรับสินค้า / ใบสั่งซื้อ / สาขา">
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">สถานะเอกสาร</label>
+                        <select name="status" class="form-select">
+                            <option value="">ทั้งหมด</option>
+                            <option value="draft" {% if status == 'draft' %}selected{% endif %}>ร่าง</option>
+                            <option value="received" {% if status == 'received' %}selected{% endif %}>รับสินค้าแล้ว</option>
+                            <option value="cancelled" {% if status == 'cancelled' %}selected{% endif %}>ยกเลิก</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search me-1"></i> ค้นหา
+                        </button>
+                        <a href="{% url 'purchase_receiving_list' %}"
+                           class="btn btn-outline-secondary">
+                            ล้างค่า
+                        </a>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>เลขที่ใบรับสินค้า</th>
+                            <th>ใบสั่งซื้อ</th>
+							<th>ผู้จำหน่าย</th>
+                            <th>สาขา</th>
+                            <th>วันที่สร้าง</th>
+                            <th>ผู้สร้าง</th>
+                            <th>จำนวนรายการ</th>
+                            <th>สถานะ</th>
+                            <th class="text-center">จัดการ</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for receipt in receipts %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td class="fw-semibold">
+                                     <div class="info-value">
+										{{ receipt.po_receipt_number|default:"-" }}
+									</div>
+								</td>
+                                <td>
+                                    {% if receipt.purchase_order %}
+                                        {{ receipt.purchase_order.po_number }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+								<td>
+									{{ receipt.purchase_order.supplier }}
+								</td>
+                                <td>{{ receipt.branch.branch_name }}</td>
+                                <td>{{ receipt.created_at|date:"d/m/Y H:i" }}</td>
+                                <td>{{ receipt.created_by|default:"-" }}</td>
+                                <td>{{ receipt.items.count }}</td>
+                                <td>
+                                    {% if receipt.status == 'draft' %}
+                                        <span class="badge bg-warning text-dark">ร่าง</span>
+                                    {% elif receipt.status == 'received' %}
+                                        <span class="badge bg-success">รับสินค้าแล้ว</span>
+                                    {% elif receipt.status == 'cancelled' %}
+                                        <span class="badge bg-danger">ยกเลิก</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    <a href="{% url 'purchase_receiving_detail' receipt.pk %}"
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i> ดูรายละเอียด
+                                    </a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="9" class="text-center text-muted py-4">
+                                    ไม่พบรายการใบรับสินค้า
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

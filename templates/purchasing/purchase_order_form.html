@@ -1,0 +1,110 @@
+
+{% extends 'base.html' %}
+
+{% block title %}สร้างใบสั่งซื้อ{% endblock %}
+
+{% block content %}
+<style>
+	.page-header-Inside {
+			background: linear-gradient(135deg, #35b276, #218c5b);
+			color: white;
+			border-radius: 15px;
+			padding: 25px;
+	}
+</style>
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+    <div class="page-header-Inside mb-4 d-flex flex-wrap justify-content-between align-items-center
+        <h2 class="fw-bold mb-1">
+            <i class="bi bi-file-earmark-text me-2"></i>{{ title }}
+        </h2>
+        <div class="text-muted">Purchase Order Management</div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+            <strong>ข้อมูลใบสั่งซื้อ</strong>
+        </div>
+
+        <div class="card-body">
+
+            <form method="post">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            ผู้จำหน่าย <span class="text-danger">*</span>
+                        </label>
+                        {{ form.supplier }}
+                        {% for error in form.supplier.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            สาขาที่สั่งซื้อ <span class="text-danger">*</span>
+                        </label>
+                        {{ form.branch }}
+                        {% for error in form.branch.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            วันที่สั่งซื้อ <span class="text-danger">*</span>
+                        </label>
+                        {{ form.order_date }}
+                        {% for error in form.order_date.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">วันที่คาดว่าจะได้รับสินค้า</label>
+                        {{ form.expected_date }}
+                        {% for error in form.expected_date.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">หมายเหตุ</label>
+                        {{ form.note }}
+                        {% for error in form.note.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                </div>
+
+                <hr class="my-4">
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="{% url 'purchase_order_list' %}"
+                       class="btn btn-outline-danger">
+                        <i class="bi bi-x-circle me-1"></i> ยกเลิก
+                    </a>
+
+                    <button type="submit" class="btn btn-warning">
+                        <i class="bi bi-save me-1"></i> บันทึกใบสั่งซื้อ
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

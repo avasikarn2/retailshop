@@ -1,0 +1,312 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-danger text-white py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">
+                    <i class="bi bi-arrow-return-left me-2"></i>
+                    รายละเอียดเอกสารรับคืนสินค้า
+                </h4>
+
+                <span class="badge bg-light text-dark fs-6">
+                    {{ sales_return.get_status_display }}
+                </span>
+            </div>
+        </div>
+
+        <div class="card-body p-4">
+
+            <div class="row g-4">
+
+                <div class="col-md-3">
+                    <label class="text-muted small">เลขที่เอกสารรับคืน</label>
+                    <div class="fw-bold">
+                        {{ sales_return.return_number|default:"ยังไม่กำหนด" }}
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="text-muted small">ใบขายอ้างอิง</label>
+                    <div class="fw-bold">
+                        {{ sales_return.sale.sale_number }}
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="text-muted small">สาขา</label>
+                    <div class="fw-bold">
+                        {{ sales_return.branch.branch_name }}
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="text-muted small">วันที่สร้าง</label>
+                    <div class="fw-bold">
+                        {{ sales_return.created_at|date:"d/m/Y H:i" }}
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="text-muted small">ผู้สร้างเอกสาร</label>
+                    <div class="fw-bold">
+                        {{ sales_return.created_by }}
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="text-muted small">ผู้รับคืนสินค้า</label>
+                    <div class="fw-bold">
+                        {{ sales_return.received_by|default:"-" }}
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="text-muted small">วันที่รับคืนสำเร็จ</label>
+                    <div class="fw-bold">
+                        {{ sales_return.completed_at|date:"d/m/Y H:i"|default:"-" }}
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <label class="text-muted small">เหตุผลในการคืนสินค้า</label>
+                    <div>
+                        {{ sales_return.reason|default:"-"|linebreaksbr }}
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Return Items -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-bold">
+                รายการสินค้าที่รับคืน
+            </h5>
+        </div>
+		
+		{% if sales_return.status == 'draft' %}
+
+		<div class="card shadow-sm border-0 mb-4">
+
+			<div class="card-header bg-primary text-white py-3">
+				<h5 class="mb-0">
+					<i class="bi bi-plus-circle me-2"></i>
+					เพิ่มรายการสินค้าที่ต้องการคืน
+				</h5>
+			</div>
+
+			<div class="card-body p-4">
+
+				<form method="POST">
+					{% csrf_token %}
+
+					{{ formset.management_form }}
+
+					{% if formset.non_form_errors %}
+						<div class="alert alert-danger">
+							{{ formset.non_form_errors }}
+						</div>
+					{% endif %}
+
+					<div class="table-responsive">
+
+						<table class="table table-bordered align-middle">
+
+							<thead class="table-light text-center">
+								<tr>
+									<th width="5%">#</th>
+									<th>สินค้าในใบขาย</th>
+									<th width="20%">จำนวนที่คืน</th>
+									<th width="10%">ลบ</th>
+								</tr>
+							</thead>
+
+							<tbody>
+
+								{% for form in formset %}
+
+								<tr>
+									<td class="text-center">
+										{{ forloop.counter }}
+									</td>
+
+									<td>
+										{{ form.sale_item }}
+
+										{% if form.sale_item.errors %}
+											<div class="text-danger small">
+												{{ form.sale_item.errors }}
+											</div>
+										{% endif %}
+
+										{{ form.id }}
+									</td>
+
+									<td>
+										{{ form.quantity }}
+
+										{% if form.quantity.errors %}
+											<div class="text-danger small">
+												{{ form.quantity.errors }}
+											</div>
+										{% endif %}
+									</td>
+
+									<td class="text-center">
+										{% if form.instance.pk %}
+											{{ form.DELETE }}
+										{% else %}
+											<span class="text-muted">-</span>
+										{% endif %}
+									</td>
+								</tr>
+
+								{% endfor %}
+
+							</tbody>
+
+						</table>
+
+					</div>
+
+					<div class="d-flex justify-content-end">
+						<button type="submit" class="btn btn-warning px-4">
+							<i class="bi bi-save me-1"></i>
+							บันทึกรายการสินค้า
+						</button>
+					</div>
+
+				</form>
+
+			</div>
+		</div>
+
+		{% endif %}
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-hover align-middle">
+
+                    <thead class="table-light text-center">
+                        <tr>
+                            <th width="5%">#</th>
+                            <th>รหัสสินค้า</th>
+                            <th>ชื่อสินค้า</th>
+                            <th>จำนวนคืน</th>
+                            <th>หน่วย</th>
+                            <th>ราคาต่อหน่วย</th>
+                            <th>มูลค่ารวม</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in sales_return.items.all %}
+
+                        <tr>
+                            <td class="text-center">
+                                {{ forloop.counter }}
+                            </td>
+
+                            <td>
+                                {{ item.sku }}
+                            </td>
+
+                            <td>
+                                {{ item.product_name }}
+                            </td>
+
+                            <td class="text-end">
+                                {{ item.quantity|floatformat:3 }}
+                            </td>
+
+                            <td class="text-center">
+                                {{ item.get_unit_display }}
+                            </td>
+
+                            <td class="text-end">
+                                {{ item.unit_price|floatformat:2 }}
+                            </td>
+
+                            <td class="text-end fw-bold">
+                                {{ item.line_total|floatformat:2 }}
+                            </td>
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                ยังไม่มีรายการสินค้ารับคืน
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                    <tfoot>
+                        <tr class="table-light">
+                            <th colspan="6" class="text-end">
+                                มูลค่ารวมรับคืน
+                            </th>
+                            <th class="text-end text-danger fs-5">
+                                {{ sales_return.total_amount|floatformat:2 }}
+                            </th>
+                        </tr>
+                    </tfoot>
+
+                </table>
+
+            </div>
+			
+			{% if sales_return.status == 'draft' and sales_return.items.exists %}
+
+			<div class="alert alert-warning mt-4">
+				<i class="bi bi-exclamation-triangle me-2"></i>
+				กรุณาตรวจสอบรายการสินค้าและจำนวนที่รับคืนให้ถูกต้อง
+				เมื่อยืนยันแล้ว ระบบจะเพิ่มสินค้าเข้าสู่สต็อกของสาขาเดิม
+			</div>
+
+			<form method="POST"
+				  action="{% url 'sales_return_complete' sales_return.pk %}"
+				  onsubmit="return confirm('ยืนยันรับคืนสินค้าและเพิ่มสินค้าเข้าสู่สต็อกหรือไม่?');">
+
+				{% csrf_token %}
+
+				<button type="submit" class="btn btn-danger px-4">
+					<i class="bi bi-check-circle me-1"></i>
+					ยืนยันรับคืนสินค้า
+				</button>
+
+			</form>
+
+			{% endif %}
+
+            <div class="mt-3">
+                <a href="{% url 'sales_list' %}"
+                   class="btn btn-warning">
+                    <i class="bi bi-arrow-left me-1"></i>
+                    กลับหน้ารายการขาย
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

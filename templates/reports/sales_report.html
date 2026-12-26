@@ -1,0 +1,271 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.page-header-Inside {
+	background: linear-gradient(135deg, #35b276, #218c5b);
+	color: white;
+	border-radius: 15px;
+	padding: 25px;
+}
+
+.report-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 3px 15px rgba(0,0,0,.06);
+    height: 100%;
+}
+
+.report-value {
+    font-size: 27px;
+    font-weight: 700;
+    color: #198754;
+}
+
+.report-label {
+    color: #6c757d;
+    font-size: 14px;
+}
+
+.filter-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 3px 15px rgba(0,0,0,.05);
+}
+
+</style>
+
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+    <div class="page-header-Inside mb-4 d-flex flex-wrap justify-content-between align-items-center">
+        <h3 class="fw-bold mb-1">
+            <i class="bi bi-graph-up-arrow me-2"></i>
+            รายงานยอดขาย (Sales Report)
+        </h3>
+        <div>สรุปยอดขายและยอดรับคืนสินค้า</div>
+    </div>
+
+    <!-- Filter -->
+    <div class="card filter-card mb-4">
+        <div class="card-body">
+            <form method="get">
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">
+                            วันที่เริ่มต้น
+                        </label>
+                        <input type="date"
+                               name="date_from"
+                               class="form-control"
+                               value="{{ date_from }}">
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">
+                            วันที่สิ้นสุด
+                        </label>
+                        <input type="date"
+                               name="date_to"
+                               class="form-control"
+                               value="{{ date_to }}">
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">
+                            สาขา
+                        </label>
+                        <select name="branch" class="form-select">
+                            <option value="">ทุกสาขา</option>
+
+                            {% for branch in branches %}
+                            <option value="{{ branch.id }}"
+                                {% if selected_branch == branch.id|stringformat:"s" %}
+                                    selected
+                                {% endif %}>
+                                {{ branch.branch_name }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <button type="submit"
+                                class="btn btn-success w-100">
+                            <i class="bi bi-search me-1"></i>
+                            แสดงรายงาน
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card report-card">
+                <div class="card-body">
+                    <div class="report-label">จำนวนใบขาย</div>
+                    <div class="report-value">
+                        {{ sales_count|default:0 }}
+                    </div>
+                    <small class="text-muted">ใบ</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card report-card">
+                <div class="card-body">
+                    <div class="report-label">ยอดขายรวม</div>
+                    <div class="report-value">
+                        {{ total_sales|floatformat:2 }}
+                    </div>
+                    <small class="text-muted">บาท</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card report-card">
+                <div class="card-body">
+                    <div class="report-label">ยอดรับคืนสินค้า</div>
+                    <div class="report-value text-danger">
+                        {{ total_returns|floatformat:2 }}
+                    </div>
+                    <small class="text-muted">บาท</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card report-card">
+                <div class="card-body">
+                    <div class="report-label">ยอดขายสุทธิ</div>
+                    <div class="report-value text-primary">
+                        {{ net_sales|floatformat:2 }}
+                    </div>
+                    <small class="text-muted">บาท</small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+	
+	<!-- Product Sales Report -->
+	<div class="card border-0 shadow-sm mt-4">
+		<div class="card-header bg-white py-3">
+			<div class="d-flex justify-content-between align-items-center">
+				<div>
+					<h5 class="mb-1 fw-bold">
+						<i class="bi bi-box-seam me-2 text-success"></i>
+						รายงานยอดขายแยกตามสินค้า
+					</h5>
+					<small class="text-muted">
+						สรุปจำนวนขาย จำนวนรับคืน และยอดขายสุทธิ
+					</small>
+				</div>
+				<span class="badge bg-success">
+					{{ product_report|length }} รายการสินค้า
+				</span>
+			</div>
+		</div>
+
+		<div class="card-body p-0">
+			<div class="table-responsive">
+				<table class="table table-hover table-striped align-middle mb-0">
+					<thead class="table-light">
+						<tr class="text-center">
+							<th style="width:60px;">ลำดับ</th>
+							<th>รหัสสินค้า</th>
+							<th class="text-start">ชื่อสินค้า</th>
+							<th>หน่วย</th>
+							<th>จำนวนขาย</th>
+							<th>ยอดขาย</th>
+							<th>จำนวนคืน</th>
+							<th>ยอดรับคืน</th>
+							<th>ยอดสุทธิ</th>
+						</tr>
+					</thead>
+
+					<tbody>
+						{% for item in product_report %}
+						<tr>
+							<td class="text-center">{{ forloop.counter }}</td>
+
+							<td class="text-center fw-semibold">
+								{{ item.sku }}
+							</td>
+
+							<td>{{ item.product_name }}</td>
+							
+							<td class="text-center">
+								{{ item.unit_display }}
+							</td>
+
+							<td class="text-end">
+								{{ item.sold_quantity|floatformat:3 }}
+							</td>
+
+							<td class="text-end">
+								{{ item.sales_amount|floatformat:2 }}
+							</td>
+
+							<td class="text-end">
+								{{ item.returned_quantity|floatformat:3 }}
+							</td>
+
+							<td class="text-end text-danger">
+								{{ item.returns_amount|floatformat:2 }}
+							</td>
+
+							<td class="text-end fw-bold text-success">
+								{{ item.net_amount|floatformat:2 }}
+							</td>
+						</tr>
+
+						{% empty %}
+						<tr>
+							<td colspan="9" class="text-center py-5 text-muted">
+								<i class="bi bi-inbox fs-2 d-block mb-2"></i>
+								ไม่พบข้อมูลรายการสินค้าในช่วงวันที่เลือก
+							</td>
+						</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+
+    <!-- Return Summary -->
+    <div class="card report-card">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3">
+                สรุปรายการรับคืนสินค้า
+            </h5>
+
+            <div class="d-flex justify-content-between border-bottom py-3">
+                <span>จำนวนเอกสารรับคืน</span>
+                <strong>{{ return_count }} ใบ</strong>
+            </div>
+
+            <div class="d-flex justify-content-between py-3">
+                <span>มูลค่ารับคืนรวม</span>
+                <strong class="text-danger">
+                    {{ total_returns|floatformat:2 }} บาท
+                </strong>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

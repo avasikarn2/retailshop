@@ -1,0 +1,673 @@
+
+{% extends "base.html" %}
+
+{% block title %}สร้างเอกสารปรับปรุงสต็อก{% endblock %}
+
+{% block content %}
+
+<style>
+    .page-header-Inside {
+        background: linear-gradient(135deg, #35b276, #218c5b);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+    }
+
+    .section-card {
+        border: 0;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.05);
+    }
+
+    .table thead th {
+        background: #f1f5f3;
+        white-space: nowrap;
+        font-size: 13px;
+    }
+
+    .stock-value {
+        font-weight: 700;
+        color: #198754;
+    }
+
+    .difference-positive {
+        color: #198754;
+        font-weight: 700;
+    }
+
+    .difference-negative {
+        color: #dc3545;
+        font-weight: 700;
+    }
+
+    .difference-zero {
+        color: #6c757d;
+        font-weight: 700;
+    }
+
+    .form-label {
+        font-weight: 600;
+    }
+</style>
+<div class="container-fluid px-4 py-4">
+	<div class="page-header-Inside mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+
+            <div>
+                <h3 class="fw-bold mb-1">
+                    <i class="bi bi-clipboard2-check me-2"></i>
+                    สร้างเอกสารปรับปรุงสต็อก
+                </h3>
+                <p class="mb-0 opacity-75">
+                    ตรวจนับและปรับปรุงจำนวนสินค้าให้ตรงกับสินค้าจริง
+                </p>
+            </div>
+
+            <a href="{% url 'stock_adjustment_list' %}"
+               class="btn btn-warning">
+                <i class="bi bi-arrow-left me-1"></i>
+                กลับ
+            </a>
+
+        </div>
+    </div>
+
+
+    <form method="POST" id="adjustmentForm">
+
+        {% csrf_token %}
+
+        <!-- DOCUMENT INFORMATION -->
+        <div class="card section-card mb-4">
+
+            <div class="card-header bg-white py-3">
+                <h6 class="fw-bold mb-0">
+                    <i class="bi bi-file-earmark-text me-2"></i>
+                    ข้อมูลเอกสาร
+                </h6>
+            </div>
+
+            <div class="card-body">
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            สาขา <span class="text-danger">*</span>
+                        </label>
+
+                        {{ form.branch }}
+
+                        {% for error in form.branch.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            เหตุผลในการปรับปรุง
+                        </label>
+
+                        {{ form.reason }}
+
+                        {% for error in form.reason.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+
+                    </div>
+
+                    <div class="col-12">
+
+                        <label class="form-label">หมายเหตุ</label>
+
+                        {{ form.note }}
+
+                        {% for error in form.note.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- PRODUCT ITEMS -->
+        <div class="card section-card mb-4">
+
+            <div class="card-header bg-white py-3">
+
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <h6 class="fw-bold mb-0">
+                        <i class="bi bi-box-seam me-2"></i>
+                        รายการสินค้าที่ตรวจนับ
+                    </h6>
+
+                    <button type="button"
+                            class="btn btn-sm btn-outline-success"
+                            id="addItemBtn">
+
+                        <i class="bi bi-plus-circle me-1"></i>
+                        เพิ่มสินค้า
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="card-body p-0">
+
+                {{ formset.management_form }}
+
+                {% if formset.non_form_errors %}
+                    <div class="alert alert-danger m-3">
+                        {{ formset.non_form_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead>
+                            <tr>
+                                <th style="min-width:220px;">สินค้า</th>
+                                <th style="min-width:130px;" class="text-end">
+                                    จำนวนในระบบ
+                                </th>
+                                <th style="min-width:160px;" class="text-end">
+                                    จำนวนตรวจนับจริง
+                                </th>
+                                <th style="min-width:130px;" class="text-end">
+                                    ผลต่าง
+                                </th>
+								<th style="width:70px;" class="text-end">
+                                    หน่วยนับ
+                                </th>
+                                <th style="width:70px;" class="text-center">
+                                    จัดการ
+                                </th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="itemTableBody">
+
+                            {% for item_form in formset %}
+
+                            <tr class="item-row">
+
+                                {% for hidden in item_form.hidden_fields %}
+                                    {{ hidden }}
+                                {% endfor %}
+
+                                <td>
+
+                                    {{ item_form.product }}
+
+                                    {% for error in item_form.product.errors %}
+                                        <div class="text-danger small">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+
+                                    {{ item_form.DELETE.as_hidden }}
+
+                                </td>
+
+                                <td class="text-end">
+                                    <span class="stock-value current-stock">
+                                        -
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    {{ item_form.counted_quantity }}
+
+                                    {% for error in item_form.counted_quantity.errors %}
+                                        <div class="text-danger small">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+
+                                </td>
+
+                                <td class="text-end">
+
+                                    <span class="difference-value text-muted">
+                                        -
+                                    </span>
+
+                                </td>
+								<td class="text-end">
+
+                                    <div class="unit-number text-muted">
+										-
+									</div>
+
+                                </td>
+
+                                <td class="text-center">
+
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger remove-item">
+
+                                        <i class="bi bi-trash"></i>
+
+                                    </button>
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="p-3 bg-light border-top">
+
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle me-1"></i>
+                        ผลต่าง = จำนวนตรวจนับจริง - จำนวนในระบบ
+                        ผลต่างเป็นบวกหมายถึงเพิ่มสต็อก และผลต่างเป็นลบหมายถึงลดสต็อก
+                    </small>
+
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- ACTION BUTTONS -->
+        <div class="d-flex justify-content-end gap-2 mb-4">
+
+            <a href="{% url 'stock_adjustment_list' %}"
+               class="btn btn-primary">
+                ยกเลิก
+            </a>
+
+            <button type="submit" class="btn btn-warning px-4">
+                <i class="bi bi-save me-1"></i>
+                บันทึกเอกสาร
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- EMPTY FORM TEMPLATE -->
+<template id="emptyFormTemplate">
+
+    <tr class="item-row">
+
+        <td>
+            {{ formset.empty_form.product }}
+            {{ formset.empty_form.DELETE.as_hidden }}
+        </td>
+
+        <td class="text-end">
+            <span class="stock-value current-stock">-</span>
+        </td>
+
+        <td>
+            {{ formset.empty_form.counted_quantity }}
+        </td>
+
+        <td class="text-end">
+            <span class="difference-value text-muted">-</span>
+        </td>
+		<td class="text-end">
+            <span class="unit-number text-muted">-</span>
+        </td>
+
+        <td class="text-center">
+
+            <button type="button"
+                    class="btn btn-sm btn-outline-danger remove-item">
+
+                <i class="bi bi-trash"></i>
+
+            </button>
+
+        </td>
+
+    </tr>
+
+</template>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const branchSelect = document.getElementById(
+        'id_branch'
+    );
+
+    const tableBody = document.getElementById(
+        'itemTableBody'
+    );
+
+    const addButton = document.getElementById(
+        'addItemBtn'
+    );
+
+    const totalForms = document.getElementById(
+        'id_{{ formset.prefix }}-TOTAL_FORMS'
+    );
+
+    const emptyTemplate = document.getElementById(
+        'emptyFormTemplate'
+    );
+
+    const stockUrl = "{% url 'stock_adjustment_product_stock' %}";
+
+	const productUnitUrl = "{% url 'stock_adjustment_product_unit' %}";
+	
+    // =================================
+    // FETCH CURRENT STOCK
+    // =================================
+
+    async function updateStock(row) {
+
+        const productSelect = row.querySelector(
+            'select[name$="-product"]'
+        );
+
+        const countedInput = row.querySelector(
+            'input[name$="-counted_quantity"]'
+        );
+
+        const stockDisplay = row.querySelector(
+            '.current-stock'
+        );
+
+        const differenceDisplay = row.querySelector(
+            '.difference-value'
+        );
+
+        if (!productSelect || !stockDisplay) return;
+
+        const productId = productSelect.value;
+        const branchId = branchSelect.value;
+
+        stockDisplay.textContent = '-';
+
+        differenceDisplay.textContent = '-';
+        differenceDisplay.className = 'difference-value text-muted';
+
+        if (!productId || !branchId) return;
+
+        try {
+
+            const params = new URLSearchParams({
+                branch_id: branchId,
+                product_id: productId
+            });
+
+            const response = await fetch(
+                `${stockUrl}?${params.toString()}`
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || 'ไม่สามารถโหลด Stock ได้');
+            }
+
+            const currentStock = Number(data.quantity);
+
+            stockDisplay.textContent =
+                currentStock.toFixed(3);
+
+            calculateDifference(
+                row,
+                currentStock,
+                countedInput.value
+            );
+
+        } catch (error) {
+
+            stockDisplay.textContent = 'โหลดไม่สำเร็จ';
+
+            console.error(error);
+
+        }
+	}
+		
+	async function updateProductUnit(row) {
+
+		const productSelect = row.querySelector(
+			'select[name$="-product"]'
+		);
+
+		const unitDisplay = row.querySelector('.unit-number');
+
+		if (!productSelect || !unitDisplay) return;
+
+		const productId = productSelect.value;
+
+		if (!productId) {
+			unitDisplay.textContent = '-';
+			return;
+		}
+
+		try {
+			const response = await fetch(
+				`${productUnitUrl}?product_id=${productId}`
+			);
+
+			const data = await response.json();
+
+			if (data.success) {
+				unitDisplay.textContent = data.unit_display;
+			} else {
+				unitDisplay.textContent = '-';
+			}
+
+		} catch (error) {
+			console.error('ไม่สามารถโหลดหน่วยสินค้าได้:', error);
+			unitDisplay.textContent = '-';
+		}
+	}
+
+    // =================================
+    // CALCULATE DIFFERENCE
+    // =================================
+
+    function calculateDifference(
+        row,
+        currentStock,
+        countedQuantity
+    ) {
+
+        const display = row.querySelector(
+            '.difference-value'
+        );
+
+        if (
+            countedQuantity === '' ||
+            countedQuantity === null
+        ) {
+            display.textContent = '-';
+            display.className = 'difference-value text-muted';
+            return;
+        }
+
+        const difference =
+            Number(countedQuantity) - currentStock;
+
+        display.textContent =
+            (difference > 0 ? '+' : '') +
+            difference.toFixed(3);
+
+        if (difference > 0) {
+
+            display.className =
+                'difference-value difference-positive';
+
+        } else if (difference < 0) {
+
+            display.className =
+                'difference-value difference-negative';
+
+        } else {
+
+            display.className =
+                'difference-value difference-zero';
+
+        }
+    }
+
+
+    // =================================
+    // UPDATE ALL ROWS
+    // =================================
+
+    function updateAllRows() {
+
+		document.querySelectorAll('.item-row').forEach(row => {
+
+			updateStock(row);
+			updateProductUnit(row);
+
+		});
+	}
+
+
+    // =================================
+    // ADD NEW ITEM
+    // =================================
+
+    addButton.addEventListener('click', function () {
+
+        const index = Number(totalForms.value);
+
+        const html = emptyTemplate.innerHTML.replace(
+            /__prefix__/g,
+            index
+        );
+
+        tableBody.insertAdjacentHTML(
+            'beforeend',
+            html
+        );
+
+        totalForms.value = index + 1;
+
+    });
+
+
+    // =================================
+    // REMOVE ITEM
+    // =================================
+
+    tableBody.addEventListener('click', function (event) {
+
+        const button = event.target.closest(
+            '.remove-item'
+        );
+
+        if (!button) return;
+
+        const row = button.closest('.item-row');
+
+        const deleteInput = row.querySelector(
+            'input[name$="-DELETE"]'
+        );
+
+        if (deleteInput) {
+            deleteInput.value = 'on';
+        }
+
+        row.style.display = 'none';
+
+    });
+
+
+    // =================================
+    // CHANGE BRANCH
+    // =================================
+
+    branchSelect.addEventListener('change', function () {
+
+        updateAllRows();
+
+    });
+
+
+    // =================================
+    // CHANGE PRODUCT
+    // =================================
+
+	tableBody.addEventListener('change', function (event) {
+
+		if (event.target.matches('select[name$="-product"]')) {
+
+			const row = event.target.closest('.item-row');
+
+			updateStock(row);
+			updateProductUnit(row);
+		}
+	});
+
+
+    // =================================
+    // CHANGE COUNTED QUANTITY
+    // =================================
+
+    tableBody.addEventListener('input', function (event) {
+
+        if (
+            event.target.matches(
+                'input[name$="-counted_quantity"]'
+            )
+        ) {
+
+            const row = event.target.closest('.item-row');
+
+            const stockText = row.querySelector(
+                '.current-stock'
+            ).textContent;
+
+            if (stockText !== '-' && stockText !== 'โหลดไม่สำเร็จ') {
+
+                calculateDifference(
+                    row,
+                    Number(stockText),
+                    event.target.value
+                );
+
+            }
+
+        }
+
+    });
+
+
+    // INITIAL LOAD
+    updateAllRows();
+
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,447 @@
+
+{% extends 'base.html' %}
+
+{% block title %}รายละเอียดเอกสารโอนสินค้า{% endblock %}
+
+{% block content %}
+<style>
+	.page-header-Inside {
+			background: linear-gradient(135deg, #35b276, #218c5b);
+			color: white;
+			border-radius: 15px;
+			padding: 25px;
+	}
+</style>
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+    <div class="page-header-Inside mb-4 d-flex flex-wrap justify-content-between align-items-center">
+
+        <div>
+            <h3 class="fw-bold mb-1">
+                <i class="bi bi-arrow-left-right text-success me-2"></i>
+                รายละเอียดเอกสารโอนสินค้า
+            </h3>
+
+            <p class="text-muted mb-0">
+                ตรวจสอบและจัดการการโอนสินค้าระหว่างสาขา
+            </p>
+        </div>
+
+        <a href="{% url 'stock_transfer_list' %}"
+           class="btn btn-outline-warning">
+            <i class="bi bi-arrow-left me-1"></i>
+            กลับรายการ
+        </a>
+
+    </div>
+
+
+    <!-- Document Information -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+
+            <h6 class="fw-bold mb-0">
+                <i class="bi bi-file-earmark-text text-success me-2"></i>
+                ข้อมูลเอกสาร
+            </h6>
+
+            {% if transfer.status == 'draft' %}
+                <span class="badge bg-secondary fs-6">
+                    ร่างเอกสาร
+                </span>
+
+            {% elif transfer.status == 'shipped' %}
+                <span class="badge bg-warning text-dark fs-6">
+                    ส่งสินค้าแล้ว
+                </span>
+
+            {% elif transfer.status == 'received' %}
+                <span class="badge bg-success fs-6">
+                    รับสินค้าแล้ว
+                </span>
+
+            {% elif transfer.status == 'cancelled' %}
+                <span class="badge bg-danger fs-6">
+                    ยกเลิก
+                </span>
+            {% endif %}
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-4">
+
+                <div class="col-md-4">
+
+                    <label class="text-muted small">
+                        เลขที่เอกสาร
+                    </label>
+
+                    <div class="fw-bold text-success fs-5">
+                        {{ transfer.transfer_number|default:"TRF-" }}{% if not transfer.transfer_number %}{{ transfer.pk|stringformat:"06d" }}{% endif %}
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label class="text-muted small">
+                        สาขาต้นทาง
+                    </label>
+
+                    <div class="fw-semibold">
+                        <i class="bi bi-shop me-1"></i>
+                        {{ transfer.from_branch.branch_name }}
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label class="text-muted small">
+                        สาขาปลายทาง
+                    </label>
+
+                    <div class="fw-semibold">
+                        <i class="bi bi-shop me-1"></i>
+                        {{ transfer.to_branch.branch_name }}
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label class="text-muted small">
+                        วันที่สร้างเอกสาร
+                    </label>
+
+                    <div>
+                        {{ transfer.created_at|date:"d/m/Y H:i" }}
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label class="text-muted small">
+                        ผู้สร้างเอกสาร
+                    </label>
+
+                    <div>
+                        {{ transfer.created_by|default:"-" }}
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label class="text-muted small">
+                        หมายเหตุ
+                    </label>
+
+                    <div>
+                        {{ transfer.note|default:"-"|linebreaksbr }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Transfer Timeline -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3">
+
+            <h6 class="fw-bold mb-0">
+                <i class="bi bi-clock-history text-success me-2"></i>
+                ประวัติการดำเนินการ
+            </h6>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <div class="text-muted small mb-2">
+                            <i class="bi bi-file-earmark-plus me-1"></i>
+                            สร้างเอกสาร
+                        </div>
+
+                        <div class="fw-semibold">
+                            {{ transfer.created_by|default:"-" }}
+                        </div>
+
+                        <div class="small text-muted">
+                            {{ transfer.created_at|date:"d/m/Y H:i" }}
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <div class="text-muted small mb-2">
+                            <i class="bi bi-truck me-1"></i>
+                            ส่งสินค้า
+                        </div>
+
+                        <div class="fw-semibold">
+                            {{ transfer.shipped_by|default:"-" }}
+                        </div>
+
+                        <div class="small text-muted">
+                            {% if transfer.shipped_at %}
+                                {{ transfer.shipped_at|date:"d/m/Y H:i" }}
+                            {% else %}
+                                ยังไม่ได้ส่งสินค้า
+                            {% endif %}
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <div class="text-muted small mb-2">
+                            <i class="bi bi-box-seam me-1"></i>
+                            รับสินค้า
+                        </div>
+
+                        <div class="fw-semibold">
+                            {{ transfer.received_by|default:"-" }}
+                        </div>
+
+                        <div class="small text-muted">
+                            {% if transfer.received_at %}
+                                {{ transfer.received_at|date:"d/m/Y H:i" }}
+                            {% else %}
+                                ยังไม่ได้รับสินค้า
+                            {% endif %}
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Transfer Items -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3">
+
+            <h6 class="fw-bold mb-0">
+                <i class="bi bi-box-seam text-success me-2"></i>
+                รายการสินค้าที่โอน
+            </h6>
+
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>#</th>
+                            <th>รหัสสินค้า</th>
+                            <th>ชื่อสินค้า</th>
+                            <th class="text-end">จำนวนโอน</th>
+                            <th>หน่วย</th>
+                            <th class="text-end">ต้นทุนต่อหน่วย</th>
+                            <th class="text-end">มูลค่ารวม</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in transfer.items.all %}
+
+                        <tr>
+
+                            <td>{{ forloop.counter }}</td>
+
+                            <td class="fw-semibold">
+                                {{ item.sku }}
+                            </td>
+
+                            <td>
+                                {{ item.product_name }}
+                            </td>
+
+                            <td class="text-end fw-semibold">
+                                {{ item.quantity|floatformat:3 }}
+                            </td>
+
+                            <td>
+                                {{ item.unit }}
+                            </td>
+
+                            <td class="text-end">
+                                {{ item.unit_cost|floatformat:2 }}
+                            </td>
+
+                            <td class="text-end fw-semibold">
+                                {{ item.line_total|floatformat:2 }}
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="7"
+                                class="text-center text-muted py-4">
+                                ไม่มีรายการสินค้า
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                    <tfoot class="table-light">
+
+                        <tr>
+
+                            <th colspan="6" class="text-end">
+                                มูลค่ารวมสินค้า
+                            </th>
+
+                            <th class="text-end text-success fs-5">
+                                {{ total_amount|floatformat:2 }}
+                            </th>
+
+                        </tr>
+
+                    </tfoot>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Actions -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                <div>
+
+                    {% if transfer.status == 'draft' %}
+
+                        <div class="fw-bold">
+                            <i class="bi bi-info-circle text-warning me-1"></i>
+                            เอกสารอยู่ในสถานะร่าง สามารถยืนยันส่งสินค้าได้
+                        </div>
+
+                    {% elif transfer.status == 'shipped' %}
+
+                        <div class="fw-bold">
+                            <i class="bi bi-truck text-warning me-1"></i>
+                            ส่งสินค้าแล้ว รอปลายทางยืนยันรับสินค้า
+                        </div>
+
+                    {% elif transfer.status == 'received' %}
+
+                        <div class="fw-bold text-primary">
+                            <i class="bi bi-check-circle me-1"></i>
+                            โอนสินค้าเสร็จสมบูรณ์
+                        </div>
+
+                    {% elif transfer.status == 'cancelled' %}
+
+                        <div class="fw-bold text-danger">
+                            <i class="bi bi-x-circle me-1"></i>
+                            เอกสารถูกยกเลิก
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="d-flex gap-2">
+
+                    {% if transfer.status == 'draft' %}
+
+                        <form method="POST"
+                              action="{% url 'stock_transfer_ship' transfer.pk %}"
+                              onsubmit="return confirm('ยืนยันส่งสินค้าใช่หรือไม่? ระบบจะตัดสต็อกสาขาต้นทางทันที');">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="btn btn-warning">
+
+                                <i class="bi bi-truck me-1"></i>
+                                ยืนยันส่งสินค้า
+
+                            </button>
+
+                        </form>
+
+                    {% elif transfer.status == 'shipped' %}
+
+                        <form method="POST"
+                              action="{% url 'stock_transfer_receive' transfer.pk %}"
+                              onsubmit="return confirm('ยืนยันรับสินค้าใช่หรือไม่? ระบบจะเพิ่มสต็อกสาขาปลายทางทันที');">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="btn btn-warning">
+
+                                <i class="bi bi-box-seam me-1"></i>
+                                ยืนยันรับสินค้า
+
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

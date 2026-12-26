@@ -1,0 +1,421 @@
+
+{% extends "base.html" %}
+
+{% block title %}รายละเอียดปรับปรุงสต็อก{% endblock %}
+
+{% block content %}
+
+<style>
+   
+	.page-header-Inside {
+        background: linear-gradient(135deg, #35b276, #218c5b);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+    }
+
+    .detail-card {
+        border: 0;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.05);
+    }
+
+    .info-label {
+        font-size: 13px;
+        color: #6c757d;
+        margin-bottom: 4px;
+    }
+
+    .info-value {
+        font-weight: 600;
+    }
+
+    .table thead th {
+        background: #f1f5f3;
+        white-space: nowrap;
+        font-size: 13px;
+    }
+
+    .positive {
+        color: #198754;
+        font-weight: 700;
+    }
+
+    .negative {
+        color: #dc3545;
+        font-weight: 700;
+    }
+
+    .zero {
+        color: #6c757d;
+        font-weight: 700;
+    }
+</style>
+
+<div class="container-fluid px-4 py-4">
+	<div class="page-header-Inside mb-4">
+
+		<div class="d-flex justify-content-between align-items-center flex-wrap">
+
+			<div>
+
+				<h3 class="fw-bold mb-1">
+					<i class="bi bi-clipboard2-check me-2"></i>
+					รายละเอียดปรับปรุงสต็อก
+				</h3>
+
+				<p class="mb-0 opacity-75">
+					เอกสาร
+					{{ adjustment.adjustment_number|default_if_none:"ADJ" }}
+					{% if not adjustment.adjustment_number %}
+						-{{ adjustment.pk }}
+					{% endif %}
+				</p>
+
+			</div>
+
+			<a href="{% url 'stock_adjustment_list' %}"
+			   class="btn btn-warning">
+
+				<i class="bi bi-arrow-left me-1"></i>
+				กลับรายการ
+
+			</a>
+
+		</div>
+	</div>
+   
+
+
+    <!-- DOCUMENT INFORMATION -->
+    <div class="card detail-card mb-4">
+
+        <div class="card-header bg-white py-3">
+
+            <h6 class="fw-bold mb-0">
+                <i class="bi bi-file-earmark-text me-2"></i>
+                ข้อมูลเอกสาร
+            </h6>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-4">
+
+                <div class="col-md-3">
+
+                    <div class="info-label">เลขที่เอกสาร</div>
+
+                    <div class="info-value">
+                        {{ adjustment.adjustment_number|default_if_none:"ADJ" }}
+                        {% if not adjustment.adjustment_number %}
+                            -{{ adjustment.pk }}
+                        {% endif %}
+                    </div>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <div class="info-label">สาขา</div>
+
+                    <div class="info-value">
+                        {{ adjustment.branch.branch_name }}
+                    </div>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <div class="info-label">วันที่สร้าง</div>
+
+                    <div class="info-value">
+                        {{ adjustment.created_at|date:"d/m/Y H:i" }}
+                    </div>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <div class="info-label">ผู้สร้าง</div>
+
+                    <div class="info-value">
+                        {{ adjustment.created_by.username|default:"-" }}
+                    </div>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <div class="info-label">สถานะ</div>
+
+                    <div>
+
+                        {% if adjustment.status == 'draft' %}
+
+                            <span class="badge bg-warning text-dark">
+                                รอยืนยัน
+                            </span>
+
+                        {% elif adjustment.status == 'adjusted' %}
+
+                            <span class="badge bg-success">
+                                ปรับปรุงแล้ว
+                            </span>
+
+                        {% elif adjustment.status == 'cancelled' %}
+
+                            <span class="badge bg-secondary">
+                                ยกเลิก
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                {% if adjustment.adjusted_at %}
+
+                <div class="col-md-3">
+
+                    <div class="info-label">วันที่ยืนยัน</div>
+
+                    <div class="info-value">
+                        {{ adjustment.adjusted_at|date:"d/m/Y H:i" }}
+                    </div>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <div class="info-label">ผู้ยืนยัน</div>
+
+                    <div class="info-value">
+                        {{ adjustment.adjusted_by.username|default:"-" }}
+                    </div>
+
+                </div>
+
+                {% endif %}
+
+                <div class="col-md-6">
+
+                    <div class="info-label">เหตุผลในการปรับปรุง</div>
+
+                    <div class="info-value">
+                        {{ adjustment.reason|default:"-"|linebreaksbr }}
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="info-label">หมายเหตุ</div>
+
+                    <div class="info-value">
+                        {{ adjustment.note|default:"-"|linebreaksbr }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- PRODUCT ITEMS -->
+    <div class="card detail-card mb-4">
+
+        <div class="card-header bg-white py-3">
+
+            <h6 class="fw-bold mb-0">
+                <i class="bi bi-box-seam me-2"></i>
+                รายการสินค้าปรับปรุง
+            </h6>
+
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead>
+
+                        <tr>
+                            <th class="ps-3">SKU</th>
+                            <th>สินค้า</th>
+                            <th class="text-end">จำนวนก่อนปรับ</th>
+                            <th class="text-end">จำนวนตรวจนับ</th>
+                            <th class="text-end">ผลต่าง</th>
+							<th class="text-end">หน่วยนับ</th>
+                            <th class="text-end">ต้นทุน/หน่วย</th>
+                            <th class="text-end pe-3">มูลค่าผลต่าง</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in adjustment.items.all %}
+
+                        <tr>
+
+                            <td class="ps-3 fw-semibold">
+                                {{ item.sku }}
+                            </td>
+
+                            <td>
+                                {{ item.product_name }}
+                            </td>
+
+                            <td class="text-end">
+                                {{ item.quantity_before|floatformat:3 }}
+                            </td>
+
+                            <td class="text-end">
+                                {{ item.counted_quantity|floatformat:3 }}
+                            </td>
+
+                            <td class="text-end">
+
+                                {% if item.difference > 0 %}
+
+                                    <span class="positive">
+                                        +{{ item.difference|floatformat:3 }}
+                                    </span>
+
+                                {% elif item.difference < 0 %}
+
+                                    <span class="negative">
+                                        {{ item.difference|floatformat:3 }}
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="zero">
+                                        0.000
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+							<td class="text-end">
+                               {{ item.get_unit_display }}
+                            </td>
+
+
+                            <td class="text-end">
+                                {{ item.unit_cost|floatformat:2 }}
+                            </td>
+
+                            <td class="text-end pe-3">
+
+                                {% if item.line_total > 0 %}
+
+                                    <span class="positive">
+                                        +{{ item.line_total|floatformat:2 }}
+                                    </span>
+
+                                {% elif item.line_total < 0 %}
+
+                                    <span class="negative">
+                                        {{ item.line_total|floatformat:2 }}
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="zero">
+                                        0.00
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">
+                                ไม่มีรายการสินค้า
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                    <tfoot class="table-light">
+
+                        <tr>
+                            <th colspan="6" class="text-end">
+                                มูลค่าผลต่างรวม
+                            </th>
+
+                            <th class="text-end pe-3">
+                                {{ total_amount|floatformat:2 }}
+                            </th>
+                        </tr>
+
+                    </tfoot>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ACTION BUTTONS -->
+    <div class="d-flex justify-content-end gap-2 mb-4">
+
+        <a href="{% url 'stock_adjustment_list' %}"
+           class="btn btn-primary">
+
+            <i class="bi bi-arrow-left me-1"></i>
+            กลับ
+
+        </a>
+
+        {% if adjustment.status == 'draft' %}
+
+        <form method="POST"
+              action="{% url 'stock_adjustment_confirm' adjustment.pk %}"
+              onsubmit="return confirm('ยืนยันการปรับปรุงยอดสินค้าในสาขานี้ใช่หรือไม่? การดำเนินการนี้ไม่สามารถย้อนกลับได้');">
+
+            {% csrf_token %}
+
+            <button type="submit" class="btn btn-danger">
+
+                <i class="bi bi-check-circle me-1"></i>
+                ยืนยันปรับปรุงสต็อก
+
+            </button>
+
+        </form>
+
+        {% elif adjustment.status == 'adjusted' %}
+
+            <button type="button" class="btn btn-warning" disabled>
+
+                <i class="bi bi-check-circle me-1"></i>
+                ปรับปรุงสต็อกแล้ว
+
+            </button>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,159 @@
+
+{% extends 'base.html' %}
+
+{% block title %}รายการโอนสินค้า{% endblock %}
+
+{% block content %}
+<style>
+	.page-header-Inside {
+			background: linear-gradient(135deg, #35b276, #218c5b);
+			color: white;
+			border-radius: 15px;
+			padding: 25px;
+	}
+</style>
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+    <div class="page-header-Inside mb-4 d-flex flex-wrap justify-content-between align-items-center">
+
+        <div>
+            <h3 class="fw-bold mb-1">
+                <i class="bi bi-arrow-left-right text-success me-2"></i>
+                รายการโอนสินค้า
+            </h3>
+            <p class="text-muted mb-0">
+                จัดการการโอนสินค้าระหว่างสาขา
+            </p>
+        </div>
+
+        <a href="{% url 'stock_transfer_create' %}"
+           class="btn btn-warning">
+            <i class="bi bi-plus-circle me-1"></i>
+            สร้างเอกสารโอนสินค้า
+        </a>
+    </div>
+
+    <!-- Table -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h6 class="fw-bold mb-0">
+                เอกสารโอนสินค้าทั้งหมด
+            </h6>
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>เลขที่เอกสาร</th>
+                            <th>สาขาต้นทาง</th>
+                            <th>สาขาปลายทาง</th>
+                            <th>วันที่สร้าง</th>
+                            <th>ผู้สร้าง</th>
+                            <th class="text-center">จำนวนรายการ</th>
+                            <th class="text-center">สถานะ</th>
+                            <th class="text-center">จัดการ</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for transfer in transfers %}
+
+                        <tr>
+
+                            <td class="fw-semibold text-success">
+                                {{ transfer.transfer_number|default:"TRF-" }}{% if not transfer.transfer_number %}{{ transfer.pk|stringformat:"06d" }}{% endif %}
+                            </td>
+
+                            <td>
+                                {{ transfer.from_branch.branch_name }}
+                            </td>
+
+                            <td>
+                                {{ transfer.to_branch.branch_name }}
+                            </td>
+
+                            <td>
+                                {{ transfer.created_at|date:"d/m/Y H:i" }}
+                            </td>
+
+                            <td>
+                                {{ transfer.created_by|default:"-" }}
+                            </td>
+
+                            <td class="text-center">
+                                {{ transfer.total_items }}
+                            </td>
+
+                            <td class="text-center">
+
+                                {% if transfer.status == 'draft' %}
+                                    <span class="badge bg-secondary">
+                                        ร่างเอกสาร
+                                    </span>
+
+                                {% elif transfer.status == 'shipped' %}
+                                    <span class="badge bg-warning text-dark">
+                                        ส่งสินค้าแล้ว
+                                    </span>
+
+                                {% elif transfer.status == 'received' %}
+                                    <span class="badge bg-success">
+                                        รับสินค้าแล้ว
+                                    </span>
+
+                                {% elif transfer.status == 'cancelled' %}
+                                    <span class="badge bg-danger">
+                                        ยกเลิก
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+                            <td class="text-center">
+
+                                <a href="{% url 'stock_transfer_detail' transfer.pk %}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                    รายละเอียด
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="8"
+                                class="text-center text-muted py-5">
+
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+
+                                ยังไม่มีเอกสารโอนสินค้า
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

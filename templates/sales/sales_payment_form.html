@@ -1,0 +1,192 @@
+
+{% extends "base.html" %}
+
+{% block title %}รับชำระเงิน{% endblock %}
+
+{% block content %}
+<style>
+	.page-header-Inside {
+        background: linear-gradient(135deg, #35b276, #218c5b);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+    }
+</style>
+<div class="container-fluid px-4 py-4">
+	<div class="page-header-Inside mb-4">
+		<div class="d-flex justify-content-between align-items-center mb-4">
+			<div>
+				<h3 class="fw-bold mb-1">รับชำระเงิน</h3>
+				<div class="text-muted">
+					บันทึกการรับชำระเงินจากใบขาย
+				</div>
+			</div>
+
+			<a href="{% url 'sales_detail' sale.pk %}"
+			   class="btn btn-outline-warning">
+				<i class="bi bi-arrow-left"></i>
+				กลับหน้าใบขาย
+			</a>
+		</div>
+	</div>
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-bold">ข้อมูลใบขาย</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-3">
+
+                <div class="col-md-3">
+                    <div class="text-muted small">เลขที่ใบขาย</div>
+                    <div class="fw-bold">{{ sale.sale_number }}</div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="text-muted small">สาขา</div>
+                    <div class="fw-semibold">
+                        {{ sale.branch.branch_name }}
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="text-muted small">พนักงานขาย</div>
+                    <div class="fw-semibold">
+                        {{ sale.cashier.get_full_name|default:sale.cashier.username }}
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="text-muted small">สถานะ</div>
+                    <span class="badge bg-warning text-dark">
+                        {{ sale.get_status_display }}
+                    </span>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    
+	<div class="row g-3 mb-4">
+
+		<div class="col-md-4">
+			<div class="card border-0 shadow-sm h-100">
+				<div class="card-body">
+					<div class="text-muted mb-2">ยอดสุทธิ</div>
+					<h3 class="fw-bold mb-0">
+						{{ sale.total_amount|floatformat:2 }}
+						<small class="fs-6">บาท</small>
+					</h3>
+				</div>
+			</div>
+		</div>
+
+		<div class="col-md-4">
+			<div class="card border-0 shadow-sm h-100">
+				<div class="card-body">
+					<div class="text-muted mb-2">ยอดชำระแล้ว</div>
+					<h3 class="fw-bold text-success mb-0">
+						{{ total_paid|floatformat:2 }}
+						<small class="fs-6">บาท</small>
+					</h3>
+				</div>
+			</div>
+		</div>
+
+		<div class="col-md-4">
+			<div class="card border-0 shadow-sm h-100">
+				<div class="card-body">
+					<div class="text-muted mb-2">ยอดคงเหลือ</div>
+					<h3 class="fw-bold text-danger mb-0">
+						{{ balance|floatformat:2 }}
+						<small class="fs-6">บาท</small>
+					</h3>
+				</div>
+			</div>
+		</div>
+
+	</div>
+
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">รายละเอียดการรับชำระเงิน</h5>
+        </div>
+
+        <div class="card-body">
+
+            <form method="post">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">
+                            วิธีชำระเงิน
+                        </label>
+                        {{ form.payment_method }}
+                        {% for error in form.payment_method.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">
+                            จำนวนเงินที่ชำระ
+                        </label>
+                        {{ form.amount }}
+                        {% for error in form.amount.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">
+                            เลขที่อ้างอิง
+                        </label>
+                        {{ form.reference }}
+                        {% for error in form.reference.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">
+                            หมายเหตุ
+                        </label>
+                        {{ form.note }}
+                        {% for error in form.note.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                </div>
+                <hr class="my-4">
+		
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="{% url 'sales_detail' sale.pk %}"
+                       class="btn btn-outline-danger px-4">
+                        ยกเลิก
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-warning px-4">
+                        <i class="bi bi-cash-coin"></i>
+                        บันทึกการชำระเงิน
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

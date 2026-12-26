@@ -1,0 +1,377 @@
+
+{% extends 'base.html' %}
+
+{% block title %}สร้างใบขาย{% endblock %}
+
+{% block content %}
+<style>
+	.page-header-Inside {
+        background: linear-gradient(135deg, #35b276, #218c5b);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+    }
+</style>
+<div class="container-fluid px-4 py-4">
+	<div class="page-header-Inside mb-4">
+		<!-- Header -->
+		<div class="d-flex justify-content-between align-items-center mb-4">
+			<div>
+				<h3 class="fw-bold mb-1">
+					<i class="bi bi-cart-plus me-2"></i>สร้างใบขาย
+				</h3>
+				<div class="text-muted">สร้างเอกสารขายสินค้า</div>
+			</div>
+
+			<a href="{% url 'sales_list' %}"
+			   class="btn btn-outline-warning">
+				<i class="bi bi-arrow-left me-1"></i>กลับรายการขาย
+			</a>
+		</div>
+	</div>
+    <form method="post" id="saleForm">
+        {% csrf_token %}
+
+        <!-- Sale Information -->
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-header bg-white py-3">
+                <h6 class="fw-bold mb-0">ข้อมูลใบขาย</h6>
+            </div>
+
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-lg-4">
+                        <label class="form-label">สาขาที่ขาย</label>
+                        {{ sale_form.branch }}
+                        {{ sale_form.branch.errors }}
+                    </div>
+
+                    <div class="col-lg-4">
+                        <label class="form-label">พนักงานขาย</label>
+                        {{ sale_form.cashier }}
+                        {{ sale_form.cashier.errors }}
+                    </div>
+
+                    <div class="col-lg-4">
+                        <label class="form-label">ส่วนลดท้ายใบขาย</label>
+                        {{ sale_form.discount_amount }}
+                        {{ sale_form.discount_amount.errors }}
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">หมายเหตุ</label>
+                        {{ sale_form.note }}
+                        {{ sale_form.note.errors }}
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Sale Items -->
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0">
+                    <i class="bi bi-box-seam me-2"></i>รายการสินค้า
+                </h6>
+
+                <button type="button"
+                        class="btn btn-sm btn-outline-warning"
+                        id="addItemBtn">
+                    <i class="bi bi-plus-circle me-1"></i>เพิ่มสินค้า
+                </button>
+            </div>
+
+            <div class="card-body p-0">
+
+                {{ formset.management_form }}
+
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle mb-0"
+                           id="saleItemsTable">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width:45px">#</th>
+                                <th style="min-width:300px">สินค้า</th>
+                                <th style="width:140px" class="text-end">จำนวน</th>
+                                <th style="width:160px" class="text-end">ราคาต่อหน่วย</th>
+                                <th style="width:150px" class="text-end">ส่วนลด</th>
+                                <th style="width:160px" class="text-end">ยอดรวม</th>
+                                <th style="width:70px" class="text-center">ลบ</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="saleItemsBody">
+
+                            {% for form in formset %}
+                            <tr class="sale-item-row">
+
+                                <td class="text-center row-number">
+                                    {{ forloop.counter }}
+                                </td>
+
+                                <td>
+                                    {{ form.product }}
+                                    {{ form.product.errors }}
+                                </td>
+
+                                <td>
+                                    {{ form.quantity }}
+                                    {{ form.quantity.errors }}
+                                </td>
+
+                                <td>
+                                    {{ form.unit_price }}
+                                    {{ form.unit_price.errors }}
+                                </td>
+
+                                <td>
+                                    {{ form.discount_amount }}
+                                    {{ form.discount_amount.errors }}
+                                </td>
+
+                                <td class="text-end fw-semibold line-total">
+                                    0.00
+                                </td>
+
+                                <td class="text-center">
+                                    {{ form.DELETE }}
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger remove-item">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                    {{ form.id }}
+                                </td>
+
+                            </tr>
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="row justify-content-end mb-4">
+            <div class="col-lg-5">
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white py-3">
+                        <h6 class="fw-bold mb-0">สรุปยอดขาย</h6>
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-muted">ยอดรวมสินค้า</span>
+                            <strong id="subtotalDisplay">0.00</strong>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-muted">ส่วนลดรายการสินค้า</span>
+                            <strong id="itemDiscountDisplay">0.00</strong>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-muted">ส่วนลดท้ายใบขาย</span>
+                            <strong id="saleDiscountDisplay">0.00</strong>
+                        </div>
+
+                        <hr>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold fs-5">ยอดสุทธิ</span>
+                            <strong class="fs-3 text-primary"
+                                    id="grandTotalDisplay">0.00</strong>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="d-flex justify-content-end gap-2">
+
+            <a href="{% url 'sales_list' %}"
+               class="btn btn-outline-danger px-4">
+                ยกเลิก
+            </a>
+
+            <button type="submit" class="btn btn-primary px-4">
+                <i class="bi bi-save me-1"></i>บันทึกใบขาย
+            </button>
+
+        </div>
+
+        <!-- Empty form template -->
+        <template id="emptyFormTemplate">
+            <tr class="sale-item-row">
+
+                <td class="text-center row-number"></td>
+
+                <td>
+                    {{ formset.empty_form.product }}
+                </td>
+
+                <td>
+                    {{ formset.empty_form.quantity }}
+                </td>
+
+                <td>
+                    {{ formset.empty_form.unit_price }}
+                </td>
+
+                <td>
+                    {{ formset.empty_form.discount_amount }}
+                </td>
+
+                <td class="text-end fw-semibold line-total">0.00</td>
+
+                <td class="text-center">
+                    {{ formset.empty_form.DELETE }}
+                    <button type="button"
+                            class="btn btn-sm btn-outline-danger remove-item">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </td>
+
+            </tr>
+        </template>
+
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const body = document.getElementById('saleItemsBody');
+    const totalForms = document.querySelector('input[name$="-TOTAL_FORMS"]');
+    const discountInput = document.getElementById('id_discount_amount');
+    const template = document.getElementById('emptyFormTemplate');
+	
+	if (!totalForms) {
+    console.error('ไม่พบ Django FormSet TOTAL_FORMS');
+    return;
+}
+
+    function calculateTotals() {
+
+        let subtotal = 0;
+        let itemDiscount = 0;
+
+        body.querySelectorAll('.sale-item-row').forEach(row => {
+
+            const deleted = row.querySelector('input[name$="-DELETE"]');
+
+            if (deleted && deleted.checked) {
+                row.querySelector('.line-total').textContent = '0.00';
+                return;
+            }
+
+            const quantity = parseFloat(
+                row.querySelector('input[name$="-quantity"]').value
+            ) || 0;
+
+            const price = parseFloat(
+                row.querySelector('input[name$="-unit_price"]').value
+            ) || 0;
+
+            const discount = parseFloat(
+                row.querySelector('input[name$="-discount_amount"]').value
+            ) || 0;
+
+            const gross = quantity * price;
+            const lineTotal = gross - discount;
+
+            subtotal += gross;
+            itemDiscount += discount;
+
+            row.querySelector('.line-total').textContent =
+                lineTotal.toFixed(2);
+
+        });
+
+        const saleDiscount = parseFloat(discountInput.value) || 0;
+        const grandTotal = subtotal - itemDiscount - saleDiscount;
+
+        document.getElementById('subtotalDisplay').textContent =
+            subtotal.toFixed(2);
+
+        document.getElementById('itemDiscountDisplay').textContent =
+            itemDiscount.toFixed(2);
+
+        document.getElementById('saleDiscountDisplay').textContent =
+            saleDiscount.toFixed(2);
+
+        document.getElementById('grandTotalDisplay').textContent =
+            grandTotal.toFixed(2);
+    }
+
+    function updateRowNumbers() {
+        body.querySelectorAll('.sale-item-row').forEach((row, index) => {
+            row.querySelector('.row-number').textContent = index + 1;
+        });
+    }
+
+    document.getElementById('addItemBtn').addEventListener('click', function () {
+
+        const index = parseInt(totalForms.value);
+        const html = template.innerHTML.replace(/__prefix__/g, index);
+
+        body.insertAdjacentHTML('beforeend', html);
+
+        totalForms.value = index + 1;
+
+        updateRowNumbers();
+        calculateTotals();
+    });
+
+    body.addEventListener('input', function (event) {
+        if (event.target.matches('input')) {
+            calculateTotals();
+        }
+    });
+
+    body.addEventListener('change', function (event) {
+        if (event.target.matches('select, input')) {
+            calculateTotals();
+        }
+    });
+
+    body.addEventListener('click', function (event) {
+
+        const button = event.target.closest('.remove-item');
+
+        if (!button) return;
+
+        const row = button.closest('.sale-item-row');
+        const deleteInput = row.querySelector('input[name$="-DELETE"]');
+
+        if (deleteInput) {
+            deleteInput.checked = true;
+            row.style.display = 'none';
+        } else {
+            row.remove();
+        }
+
+        updateRowNumbers();
+        calculateTotals();
+    });
+
+    discountInput.addEventListener('input', calculateTotals);
+
+    calculateTotals();
+
+});
+</script>
+
+{% endblock %}

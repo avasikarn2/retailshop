@@ -1,0 +1,265 @@
+
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block content %}
+<style>
+	.page-header-Inside {
+			background: linear-gradient(135deg, #35b276, #218c5b);
+			color: white;
+			border-radius: 15px;
+			padding: 25px;
+	}
+</style>
+<div class="container-fluid py-4">
+
+   <div class="page-header-Inside mb-4 d-flex flex-wrap justify-content-between align-items-center">
+        <div>
+            <h3 class="fw-bold mb-1">สร้างใบรับสินค้าชั่วคราว</h3>
+            <div class="text-muted">บันทึกการรับสินค้านอกใบสั่งซื้อ</div>
+        </div>
+        <a href="{% url 'stock_receipt_list' %}"
+           class="btn btn-outline-warning">
+            <i class="bi bi-arrow-left"></i> กลับหน้ารายการ
+        </a>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 fw-bold">ข้อมูลเอกสาร</h5>
+            </div>
+
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            {{ form.supplier.label }}
+                        </label>
+                        {{ form.supplier }}
+                        {% for error in form.supplier.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            {{ form.branch.label }}
+                        </label>
+                        {{ form.branch }}
+                        {% for error in form.branch.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">
+                            {{ form.note.label }}
+                        </label>
+                        {{ form.note }}
+                        {% for error in form.note.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold">รายการสินค้า</h5>
+                <button type="button" id="add-item"
+                        class="btn btn-sm btn-warning">
+                    <i class="bi bi-plus-lg"></i> เพิ่มสินค้า
+                </button>
+            </div>
+
+            <div class="card-body">
+
+                {{ formset.management_form }}
+
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle"
+                           id="items-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width:45%">สินค้า</th>
+                                <th style="width:15%">จำนวน</th>
+                                <th style="width:20%">ต้นทุนต่อหน่วย</th>
+                                <th style="width:15%">รวมเงิน</th>
+                                <th style="width:5%">ลบ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="items-body">
+
+                            {% for item_form in formset %}
+                            <tr class="item-row">
+                                {{ item_form.id }}
+
+                                <td>
+                                    {{ item_form.product }}
+                                    {% for error in item_form.product.errors %}
+                                        <div class="text-danger small">{{ error }}</div>
+                                    {% endfor %}
+                                </td>
+
+                                <td>
+                                    {{ item_form.quantity }}
+                                    {% for error in item_form.quantity.errors %}
+                                        <div class="text-danger small">{{ error }}</div>
+                                    {% endfor %}
+                                </td>
+
+                                <td>
+                                    {{ item_form.unit_cost }}
+                                    {% for error in item_form.unit_cost.errors %}
+                                        <div class="text-danger small">{{ error }}</div>
+                                    {% endfor %}
+                                </td>
+
+                                <td class="text-end">
+                                    <span class="line-total">0.00</span>
+                                </td>
+
+                                <td class="text-center">
+                                    {{ item_form.DELETE }}
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger remove-item">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-end mt-3">
+                    <div class="text-end">
+                        <div class="text-muted">มูลค่ารวมสินค้า</div>
+                        <h4 class="fw-bold text-primary mb-0">
+                            <span id="grand-total">0.00</span> บาท
+                        </h4>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+            <a href="{% url 'stock_receipt_list' %}"
+               class="btn btn-outline-secondary">
+                ยกเลิก
+            </a>
+            <button type="submit" class="btn btn-warning px-4">
+                <i class="bi bi-save"></i> บันทึกใบรับสินค้า
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const totalForms = document.getElementById('id_items-TOTAL_FORMS');
+    const itemsBody = document.getElementById('items-body');
+    const addButton = document.getElementById('add-item');
+    const grandTotal = document.getElementById('grand-total');
+
+    function calculateTotal() {
+        let grand = 0;
+
+        document.querySelectorAll('.item-row').forEach(row => {
+            const quantity = parseFloat(
+                row.querySelector('[name$="-quantity"]').value
+            ) || 0;
+
+            const cost = parseFloat(
+                row.querySelector('[name$="-unit_cost"]').value
+            ) || 0;
+
+            const deleted = row.querySelector('[name$="-DELETE"]');
+
+            const line = quantity * cost;
+
+            row.querySelector('.line-total').textContent =
+                deleted && deleted.checked ? '0.00' : line.toFixed(2);
+
+            if (!deleted || !deleted.checked) {
+                grand += line;
+            }
+        });
+
+        grandTotal.textContent = grand.toFixed(2);
+    }
+
+    addButton.addEventListener('click', function () {
+
+        const index = parseInt(totalForms.value);
+
+        const firstRow = itemsBody.querySelector('.item-row');
+
+        if (!firstRow) return;
+
+        const newRow = firstRow.cloneNode(true);
+
+        newRow.querySelectorAll('input, select').forEach(field => {
+            if (field.name) {
+                field.name = field.name.replace(
+                    /-\d+-/, '-' + index + '-'
+                );
+                field.id = field.id.replace(
+                    /-\d+-/, '-' + index + '-'
+                );
+
+                if (field.type === 'checkbox') {
+                    field.checked = false;
+                } else {
+                    field.value = '';
+                }
+            }
+        });
+
+        newRow.querySelectorAll('.line-total').forEach(el => {
+            el.textContent = '0.00';
+        });
+
+        itemsBody.appendChild(newRow);
+
+        totalForms.value = index + 1;
+
+        calculateTotal();
+    });
+
+    itemsBody.addEventListener('click', function (event) {
+        const button = event.target.closest('.remove-item');
+
+        if (!button) return;
+
+        const row = button.closest('.item-row');
+        const deleteInput = row.querySelector('[name$="-DELETE"]');
+
+        if (deleteInput) {
+            deleteInput.checked = true;
+            row.style.display = 'none';
+        } else {
+            row.remove();
+        }
+
+        calculateTotal();
+    });
+
+    itemsBody.addEventListener('input', calculateTotal);
+    itemsBody.addEventListener('change', calculateTotal);
+
+    calculateTotal();
+});
+</script>
+{% endblock %}

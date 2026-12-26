@@ -1,0 +1,133 @@
+
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block title %}สร้างใบรับสินค้า{% endblock %}
+
+{% block content %}
+<style>
+	.page-header-Inside {
+			background: linear-gradient(135deg, #35b276, #218c5b);
+			color: white;
+			border-radius: 15px;
+			padding: 25px;
+	}
+</style>
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+    <div class="page-header-Inside mb-4 d-flex flex-wrap justify-content-between align-items-center">
+
+        <div>
+            <h3 class="mb-1">
+                <i class="bi bi-box-seam me-2"></i>สร้างใบรับสินค้า
+            </h3>
+            <p class="text-muted mb-0">รับสินค้าจากใบสั่งซื้อที่ได้รับอนุมัติแล้ว</p>
+        </div>
+
+        <a href="{% url 'purchase_receiving_list' %}" class="btn btn-outline-warning">
+            <i class="bi bi-arrow-left me-1"></i> กลับรายการ
+        </a>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-success py-3">
+                <h5 class="mb-0">ข้อมูลใบสั่งซื้อ</h5>
+            </div>
+
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">ใบสั่งซื้อ</label>
+                        {{ form.purchase_order }}
+                        {% for error in form.purchase_order.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">หมายเหตุ</label>
+                        {{ form.note }}
+                        {% for error in form.note.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <button type="submit" name="action" value="load_items"
+                            class="btn btn-primary">
+                        <i class="bi bi-search me-1"></i> แสดงรายการสินค้า
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        {% if formset %}
+            <div class="card shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0">รายการสินค้าที่ต้องการรับ</h5>
+                </div>
+
+                <div class="card-body">
+                    {{ formset.management_form }}
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>สินค้า</th>
+                                    <th class="text-end">จำนวนสั่งซื้อ</th>
+                                    <th class="text-end">รับแล้ว</th>
+                                    <th class="text-end">คงเหลือ</th>
+                                    <th class="text-end">ต้นทุน/หน่วย</th>
+                                    <th style="width: 160px;">จำนวนรับครั้งนี้</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for item_form in formset %}
+                                    <tr>
+                                        {{ item_form.id }}
+                                        <td>{{ item_form.product_name.value }}</td>
+                                        <td class="text-end">{{ item_form.ordered_quantity.value }}</td>
+                                        <td class="text-end">{{ item_form.received_quantity.value }}</td>
+                                        <td class="text-end fw-bold text-primary">
+                                            {{ item_form.remaining_quantity.value }}
+                                        </td>
+                                        <td class="text-end">{{ item_form.unit_cost.value }}</td>
+                                        <td>
+                                            {{ item_form.quantity }}
+                                            {% for error in item_form.quantity.errors %}
+                                                <div class="text-danger small">{{ error }}</div>
+                                            {% endfor %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {% if formset.non_form_errors %}
+                        <div class="alert alert-danger">
+                            {{ formset.non_form_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" name="action" value="create_receipt"
+                                class="btn btn-warning">
+                            <i class="bi bi-save me-1"></i> บันทึกใบรับสินค้า
+                        </button>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+    </form>
+</div>
+{% endblock %}

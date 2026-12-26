@@ -1,0 +1,431 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.page-header-Inside {
+        background: linear-gradient(135deg, #35b276, #218c5b);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+}
+.receipt-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 3px 15px rgba(0,0,0,.06);
+}
+
+.form-label {
+    font-weight: 600;
+    color: #495057;
+}
+
+.table thead th {
+    background: #f5f8f6;
+    white-space: nowrap;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+.total-box {
+    background: #f1f9f4;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.item-total {
+    font-weight: 600;
+    color: #218c5b;
+    white-space: nowrap;
+}
+</style>
+
+
+<div class="container-fluid px-4 py-4">
+	
+	<!-- HEADER -->
+	<div class="page-header-Inside mb-4 d-flex flex-wrap justify-content-between align-items-center">
+
+		<div>
+			<h3 class="fw-bold mb-2">
+				<i class="bi bi-box-seam me-2"></i>
+				จัดการรับสินค้าเข้าคลังสินค้า
+			</h3>
+
+			<div class="opacity-75">
+				เลขใบรับสินค้าและรายการสินค้า
+			</div>
+		</div>
+
+		<a href="{% url 'stock_receipt_list' %}"
+		   class="btn btn-light text-warning fw-bold mt-3 mt-md-0">
+
+			<i class="bi bi-plus-circle me-1"></i>
+			กลับ
+
+		</a>
+	</div>
+    
+    <form method="POST" id="receiptForm">
+
+        {% csrf_token %}
+
+        <!-- ERRORS -->
+        {% if form.errors or formset.errors or formset.non_form_errors %}
+            <div class="alert alert-danger">
+                <strong>กรุณาตรวจสอบข้อมูลอีกครั้ง</strong>
+                {{ form.errors }}
+                {{ formset.errors }}
+                {{ formset.non_form_errors }}
+            </div>
+        {% endif %}
+
+
+        <!-- RECEIPT INFORMATION -->
+        <div class="card receipt-card mb-4">
+
+            <div class="card-header bg-white p-3">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-file-earmark-text text-success me-2"></i>
+                    ข้อมูลใบรับสินค้า
+                </h5>
+            </div>
+
+            <div class="card-body">
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label">
+                            สาขาที่รับสินค้า
+                        </label>
+
+                        {{ form.branch }}
+
+                        {% for error in form.branch.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label">
+                            หมายเหตุ
+                        </label>
+
+                        {{ form.note }}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- RECEIPT ITEMS -->
+        <div class="card receipt-card mb-4">
+
+            <div class="card-header bg-white p-3 d-flex justify-content-between align-items-center">
+
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-cart3 text-success me-2"></i>
+                    รายการสินค้า
+                </h5>
+
+                <button type="button"
+                        class="btn btn-success btn-sm"
+                        id="addItemBtn">
+
+                    <i class="bi bi-plus-circle me-1"></i>
+                    เพิ่มสินค้า
+
+                </button>
+
+            </div>
+
+            <div class="card-body">
+
+                {{ formset.management_form }}
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered align-middle"
+                           id="itemTable">
+
+                        <thead>
+                            <tr>
+                                <th style="min-width:250px;">สินค้า</th>
+                                <th style="width:150px;">จำนวน</th>
+                                <th style="width:180px;">ต้นทุน/หน่วย</th>
+                                <th style="width:160px;">รวม</th>
+                                <th style="width:70px;" class="text-center">ลบ</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="itemTableBody">
+
+                            {% for item_form in formset %}
+
+                            <tr class="item-row">
+
+                                <td>
+                                    {{ item_form.id }}
+                                    {{ item_form.product }}
+                                </td>
+
+                                <td>
+                                    {{ item_form.quantity }}
+                                </td>
+
+                                <td>
+                                    {{ item_form.unit_cost }}
+                                </td>
+
+                                <td class="text-end item-total">
+                                    0.00
+                                </td>
+
+                                <td class="text-center">
+
+                                    {% if item_form.instance.pk %}
+                                        {{ item_form.DELETE }}
+                                    {% else %}
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-danger remove-item">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <!-- TOTAL -->
+                <div class="row justify-content-end">
+
+                    <div class="col-md-5 col-lg-4">
+
+                        <div class="total-box">
+
+                            <div class="d-flex justify-content-between align-items-center">
+
+                                <span class="fw-semibold">
+                                    ยอดรวมทั้งหมด
+                                </span>
+
+                                <h4 class="fw-bold text-success mb-0">
+                                    <span id="grandTotal">0.00</span>
+                                    บาท
+                                </h4>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- BUTTONS -->
+        <div class="d-flex justify-content-between mb-4">
+
+            <a href="{% url 'stock_receipt_list' %}"
+               class="btn btn-outline-warning">
+
+                <i class="bi bi-arrow-left me-1"></i>
+                กลับ
+
+            </a>
+
+            <button type="submit"
+                    class="btn btn-danger px-4">
+
+                <i class="bi bi-save me-1"></i>
+                บันทึกใบรับสินค้า
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- TEMPLATE FOR NEW ROW -->
+<template id="emptyFormTemplate">
+
+    <tr class="item-row">
+
+        <td>
+            {{ formset.empty_form.product }}
+        </td>
+
+        <td>
+            {{ formset.empty_form.quantity }}
+        </td>
+
+        <td>
+            {{ formset.empty_form.unit_cost }}
+        </td>
+
+        <td class="text-end item-total">
+            0.00
+        </td>
+
+        <td class="text-center">
+
+            <button type="button"
+                    class="btn btn-sm btn-outline-danger remove-item">
+
+                <i class="bi bi-trash"></i>
+
+            </button>
+
+        </td>
+
+    </tr>
+
+</template>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const prefix = '{{ formset.prefix }}';
+
+    const totalForms = document.getElementById(
+        `id_${prefix}-TOTAL_FORMS`
+    );
+
+    const tableBody = document.getElementById('itemTableBody');
+
+    const addButton = document.getElementById('addItemBtn');
+
+    const grandTotal = document.getElementById('grandTotal');
+
+    const template = document.getElementById('emptyFormTemplate');
+
+
+    // =====================================
+    // ADD NEW ROW
+    // =====================================
+
+    addButton.addEventListener('click', function () {
+
+        const index = parseInt(totalForms.value);
+
+        const html = template.innerHTML.replace(
+            /__prefix__/g,
+            index
+        );
+
+        tableBody.insertAdjacentHTML('beforeend', html);
+
+        totalForms.value = index + 1;
+
+        calculateTotal();
+
+    });
+
+
+    // =====================================
+    // REMOVE ROW
+    // =====================================
+
+    tableBody.addEventListener('click', function (event) {
+
+        const button = event.target.closest('.remove-item');
+
+        if (!button) return;
+
+        const row = button.closest('.item-row');
+
+        row.remove();
+
+        calculateTotal();
+
+    });
+
+
+    // =====================================
+    // CALCULATE TOTAL
+    // =====================================
+
+    function calculateTotal() {
+
+        let total = 0;
+
+        tableBody.querySelectorAll('.item-row').forEach(function (row) {
+
+            const quantityInput = row.querySelector(
+                '[name$="-quantity"]'
+            );
+
+            const costInput = row.querySelector(
+                '[name$="-unit_cost"]'
+            );
+
+            const quantity = parseFloat(quantityInput?.value) || 0;
+
+            const cost = parseFloat(costInput?.value) || 0;
+
+            const lineTotal = quantity * cost;
+
+            const totalCell = row.querySelector('.item-total');
+
+            if (totalCell) {
+                totalCell.textContent = lineTotal.toFixed(2);
+            }
+
+            total += lineTotal;
+
+        });
+
+        grandTotal.textContent = total.toFixed(2);
+
+    }
+
+
+    // =====================================
+    // INPUT CHANGE
+    // =====================================
+
+    tableBody.addEventListener('input', function (event) {
+
+        if (
+            event.target.matches('[name$="-quantity"]') ||
+            event.target.matches('[name$="-unit_cost"]')
+        ) {
+            calculateTotal();
+        }
+
+    });
+
+
+    calculateTotal();
+
+});
+</script>
+
+{% endblock %}

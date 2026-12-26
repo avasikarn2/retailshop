@@ -1,0 +1,226 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}รายละเอียดใบรับสินค้าตามใบสั่งซื้อ{% endblock %}
+
+{% block content %}
+<style>
+	.page-header-Inside {
+			background: linear-gradient(135deg, #35b276, #218c5b);
+			color: white;
+			border-radius: 15px;
+			padding: 25px;
+	}
+</style>
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+    <div class="page-header-Inside mb-4 d-flex flex-wrap justify-content-between align-items-center">
+
+        <div>
+            <h3 class="mb-1">
+                <i class="bi bi-receipt me-2"></i>รายละเอียดใบรับสินค้าตามใบสั่งซื้อ
+            </h3>
+            <p class="text-muted mb-0">
+                ตรวจสอบข้อมูลและรายการสินค้าที่รับจากผู้จำหน่าย
+            </p>
+        </div>
+
+
+		<div class="d-flex gap-2">
+
+			{% if receipt.status == 'draft' %}
+
+				<form method="post"
+					  action="{% url 'purchase_receiving_confirm' receipt.pk %}"
+					  onsubmit="return confirm('ยืนยันรับสินค้าและปรับปรุงสต็อกใช่หรือไม่?');">
+
+					{% csrf_token %}
+
+					<button type="submit" class="btn btn-danger">
+						<i class="bi bi-check-circle me-1"></i>
+						ยืนยันรับสินค้า
+					</button>
+
+				</form>
+
+			{% elif receipt.status == 'received' %}
+
+				<span class="btn btn-primary disabled">
+					<i class="bi bi-check-circle-fill me-1"></i>
+					รับสินค้าแล้ว
+				</span>
+
+			{% elif receipt.status == 'cancelled' %}
+
+				<span class="btn btn-danger disabled">
+					<i class="bi bi-x-circle me-1"></i>
+					ยกเลิกแล้ว
+				</span>
+
+			{% endif %}
+
+			<a href="{% url 'purchase_receiving_list' %}"
+			   class="btn btn-outline-warning">
+				<i class="bi bi-arrow-left me-1"></i> กลับรายการ
+			</a>
+
+		</div>
+
+	</div>
+
+	<!-- ข้อมูลใบรับสินค้า -->
+	<div class="card shadow-sm mb-4">
+		<div class="card-header bg-white py-3">
+			<h5 class="mb-0">ข้อมูลใบรับสินค้าตามใบสั่งซื้อ</h5>
+		</div>
+
+		<div class="card-body">
+			<div class="row g-4">
+
+				<div class="col-md-3">
+					<div class="text-muted small">เลขที่ใบรับสินค้าจริง</div>
+					<div class="fw-bold text-primary">
+						<div class="fw-bold text-primary">
+							{{ receipt.po_receipt_number|default:"-" }}
+						</div>
+					</div>
+				</div>
+
+				<div class="col-md-3">
+					<div class="text-muted small">เลขที่ใบสั่งซื้อ</div>
+					<div class="fw-bold">
+						{{ receipt.purchase_order.po_number }}
+					</div>
+				</div>
+
+				<div class="col-md-3">
+					<div class="text-muted small">สาขาที่รับสินค้า</div>
+					<div class="fw-bold">
+						{{ receipt.branch.branch_name }}
+					</div>
+				</div>
+
+				<div class="col-md-3">
+					<div class="text-muted small">สถานะเอกสาร</div>
+
+					{% if receipt.status == 'draft' %}
+						<span class="badge bg-warning text-dark">ร่าง</span>
+					{% elif receipt.status == 'received' %}
+						<span class="badge bg-primary">รับสินค้าแล้ว</span>
+					{% elif receipt.status == 'cancelled' %}
+						<span class="badge bg-danger">ยกเลิก</span>
+					{% endif %}
+				</div>
+
+				<div class="col-md-3">
+					<div class="text-muted small">วันที่สร้าง</div>
+					<div>
+						{{ receipt.created_at|date:"d/m/Y H:i" }}
+					</div>
+				</div>
+
+				<div class="col-md-3">
+					<div class="text-muted small">ผู้สร้างเอกสาร</div>
+					<div>
+						{{ receipt.created_by|default:"-" }}
+					</div>
+				</div>
+
+				<div class="col-md-3">
+					<div class="text-muted small">วันที่รับสินค้า</div>
+					<div>
+						{% if receipt.received_at %}
+							{{ receipt.received_at|date:"d/m/Y H:i" }}
+						{% else %}
+							-
+						{% endif %}
+					</div>
+				</div>
+
+				<div class="col-md-3">
+					<div class="text-muted small">ผู้รับสินค้า</div>
+					<div>
+						{{ receipt.received_by|default:"-" }}
+					</div>
+				</div>
+
+				<div class="col-12">
+					<div class="text-muted small">หมายเหตุ</div>
+					<div>
+						{{ receipt.note|default:"-"|linebreaksbr }}
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+    <!-- รายการสินค้า -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">รายการสินค้าที่รับ</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>รหัสสินค้า</th>
+                            <th>ชื่อสินค้า</th>
+                            <th class="text-end">จำนวนรับ</th>
+                            <th>หน่วย</th>
+                            <th class="text-end">ต้นทุนต่อหน่วย</th>
+                            <th class="text-end">มูลค่ารวม</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in items %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ item.sku }}</td>
+                                <td>{{ item.product_name }}</td>
+                                <td class="text-end">
+                                    {{ item.quantity|floatformat:3 }}
+                                </td>
+                                <td>{{ item.get_unit_display }}</td>
+                                <td class="text-end">
+                                    {{ item.unit_cost|floatformat:2 }}
+                                </td>
+                                <td class="text-end">
+                                    {{ item.line_total|floatformat:2 }}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    ยังไม่มีรายการสินค้า
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+
+                    <tfoot class="table-light">
+                        <tr>
+                            <th colspan="3" class="text-end">รวมทั้งหมด</th>
+                            <th class="text-end">
+                                {{ total_quantity|floatformat:3 }}
+                            </th>
+                            <th></th>
+                            <th></th>
+                            <th class="text-end">
+                                {{ total_amount|floatformat:2 }}
+                            </th>
+                        </tr>
+                    </tfoot>
+
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

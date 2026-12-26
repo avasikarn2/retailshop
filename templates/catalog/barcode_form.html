@@ -1,0 +1,162 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+	.page-header-Inside {
+        background: linear-gradient(135deg, #35b276, #218c5b);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+    }
+</style>
+<div class="container-fluid px-4 py-4">
+
+	<div class="page-header-Inside mb-4 d-flex flex-wrap justify-content-between align-items-center">
+
+			<h3 class="fw-bold">
+				<i class="bi bi-upc-scan text-success"></i>
+				{{ title }}
+			</h3>
+
+			<h6 class="fw-bold mb-0">
+                <i class="bi bi-pencil-square"></i>
+				กำหนดหมายเลขบาร์โค้ดให้กับสินค้า
+			</h6>
+
+	
+	</div>
+    <!-- FORM CARD -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-success text-white py-3">
+
+            <h6 class="fw-bold mb-0">
+                <i class="bi bi-pencil-square"></i>
+                ข้อมูลบาร์โค้ด
+            </h6>
+
+        </div>
+
+        <div class="card-body p-4">
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="row g-3">
+
+                    <!-- PRODUCT -->
+                    <div class="col-md-12">
+
+                        <label class="form-label fw-semibold">
+                            สินค้า
+                        </label>
+
+                        {{ form.product }}
+
+                        {% for error in form.product.errors %}
+                            <div class="text-danger small">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- BARCODE -->
+                    <div class="col-md-12">
+
+                        <label class="form-label fw-semibold">
+                            หมายเลขบาร์โค้ด
+                        </label>
+
+                        {{ form.barcode }}
+
+                        {% for error in form.barcode.errors %}
+                            <div class="text-danger small">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- BARCODE TYPE -->
+                    <div class="col-md-6">
+
+                        <label class="form-label fw-semibold">
+                            ประเภทบาร์โค้ด
+                        </label>
+
+                        {{ form.barcode_type }}
+
+                        {% for error in form.barcode_type.errors %}
+                            <div class="text-danger small">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- PRIMARY -->
+                    <div class="col-md-6 d-flex align-items-end">
+
+                        <div class="form-check mb-2">
+
+                            {{ form.is_primary }}
+
+                            <label class="form-check-label fw-semibold">
+                                กำหนดเป็นบาร์โค้ดหลัก
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- INFORMATION -->
+                <div class="alert alert-info mt-4 mb-0">
+
+                    <i class="bi bi-info-circle"></i>
+
+                    สินค้าหนึ่งรายการสามารถมีบาร์โค้ดได้หลายหมายเลข
+                    แต่กำหนดบาร์โค้ดหลักได้เพียงหนึ่งหมายเลข
+
+                </div>
+
+                <!-- BUTTONS -->
+                <div class="d-flex justify-content-end gap-2 mt-4">
+
+                    <a href="{% url 'barcode_list' %}"
+                       class="btn btn-outline-secondary">
+
+                        <i class="bi bi-arrow-left"></i>
+                        กลับ
+
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-success">
+
+                        <i class="bi bi-save"></i>
+                        บันทึกข้อมูล
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

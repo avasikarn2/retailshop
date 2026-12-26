@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+	.page-header-Inside {
+        background: linear-gradient(135deg, #35b276, #218c5b);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+    }
+</style>
+<div class="container-fluid px-4 py-4">
+	<div class="page-header-Inside mb-4">
+		<!-- PAGE HEADER -->
+		<div class="mb-4">
+			<h3 class="fw-bold">
+				<i class="bi bi-box-seam text-success"></i>
+				{{ title }}
+			</h3>
+
+			<p class="text-muted">
+				เพิ่มรายละเอียดและข้อมูลสินค้า ดูตามใบเสนอราคา
+			</p>
+		</div>
+	</div>
+    <!-- FORM CARD -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-success text-white py-3">
+            <h6 class="mb-0 fw-bold">
+                <i class="bi bi-pencil-square"></i>
+                รายละเอียดสินค้า
+            </h6>
+        </div>
+
+        <div class="card-body p-4">
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="row g-3">
+
+                    <!-- SKU -->
+                    <div class="col-md-6">
+
+                        <label class="form-label fw-semibold">
+                            SKU
+                        </label>
+
+                        {{ form.sku }}
+
+                        {% for error in form.sku.errors %}
+                            <div class="text-danger small">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- PRODUCT NAME -->
+                    <div class="col-md-6">
+
+                        <label class="form-label fw-semibold">
+                           ชื่อสินค้า
+                        </label>
+
+                        {{ form.name }}
+
+                        {% for error in form.name.errors %}
+                            <div class="text-danger small">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- CATEGORY -->
+                    <div class="col-md-6">
+
+                        <label class="form-label fw-semibold">
+                            ประเภทสินค้า
+                        </label>
+
+                        {{ form.category }}
+
+                        {% for error in form.category.errors %}
+                            <div class="text-danger small">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+					<!-- VAT-->
+                    <div class="col-md-6">
+
+                        <label class="form-label fw-semibold">
+                           ภาษีมูลค่าเพิ่ม
+                        </label>
+
+                        {{ form.vat }}
+
+                        {% for error in form.vat.errors %}
+                            <div class="text-danger small">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- UNIT -->
+                    <div class="col-md-6">
+
+                        <label class="form-label fw-semibold">
+                           หน่วย
+                        </label>
+
+                        {{ form.unit }}
+
+                        {% for error in form.unit.errors %}
+                            <div class="text-danger small">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- COST PRICE -->
+                    <div class="col-md-6">
+
+                        <label class="form-label fw-semibold">
+                            ราคาต้นทุน
+                        </label>
+
+                        {{ form.cost_price }}
+
+                        {% for error in form.cost_price.errors %}
+                            <div class="text-danger small">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- SELLING PRICE -->
+                    <div class="col-md-6">
+
+                        <label class="form-label fw-semibold">
+                            ราคาขาย
+                        </label>
+
+                        {{ form.selling_price }}
+
+                        {% for error in form.selling_price.errors %}
+                            <div class="text-danger small">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- DESCRIPTION -->
+                    <div class="col-12">
+
+                        <label class="form-label fw-semibold">
+                            รายละเอียด
+                        </label>
+
+                        {{ form.description }}
+
+                        {% for error in form.description.errors %}
+                            <div class="text-danger small">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- STATUS -->
+                    <div class="col-12">
+
+                        <div class="form-check">
+                            {{ form.is_active }}
+
+                            <label class="form-check-label fw-semibold">
+                                Active
+                            </label>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- BUTTONS -->
+                <div class="d-flex justify-content-end gap-2 mt-4">
+
+                    <a href="{% url 'product_list' %}"
+                       class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i>
+                        ยกเลิก
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-warning">
+                        <i class="bi bi-save"></i>
+                        Save Product
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
